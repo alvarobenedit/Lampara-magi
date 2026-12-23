@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Lámpara de Magi</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0E0E11">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lámpara Magi">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230E0E11'/%3E%3Ccircle cx='32' cy='28' r='13' fill='%23D8B4FE'/%3E%3Crect x='25' y='43' width='14' height='5' rx='2.5' fill='%23E9D5FF'/%3E%3Crect x='27' y='50' width='10' height='4' rx='2' fill='%23A855F7'/%3E%3C/svg%3E">
+
+    <!-- Google Font: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- MQTT.js -->
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+    <style>
+        :root {
+            --bg-obsidian: #0E0E11;
+            --bg-card: #17171E;
+            --bg-card-hover: #1E1E27;
+            --bg-pill: #1B1B22;
+            --border-subtle: #252530;
+            --lavender: #D8B4FE;
+            --lavender-hover: #E9D5FF;
+            --lavender-glow: rgba(216, 180, 254, 0.32);
+            --lavender-soft: rgba(216, 180, 254, 0.12);
+            --ink-dark: #111014;
+            --text-primary: #F8F7FA;
+            --text-muted: #8E8E9B;
+            --text-dim: #6B6B76;
+            --amber: #FBBF24;
+            --emerald: #34D399;
+            --rose: #FB7185;
+            --radius-card: 26px;
+            --radius-pill: 9999px;
+            --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            font-family: var(--font);
+            background-color: #09070D;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Backdrop elegante en escritorio */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image:
+                radial-gradient(circle at 22% 18%, rgba(168, 85, 247, 0.22), transparent 45%),
+                radial-gradient(circle at 78% 82%, rgba(216, 180, 254, 0.14), transparent 45%),
+                radial-gradient(circle at 50% 50%, #16111F 0%, #09070D 100%);
+        }
+
+        /* Contenedor app móvil */
+        .app-shell {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            height: 100dvh;
+            max-height: 920px;
+            background: var(--bg-obsidian);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
+
+        @media (min-width: 500px) {
+            .app-shell {
+                height: min(880px, 95dvh);
+                border-radius: 42px;
+            }
+        }
+
+        /* Brillo ambiental sutil */
+        .ambient-glow {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(216, 180, 254, 0.18) 0%, rgba(216, 180, 254, 0) 70%);
+            pointer-events: none;
+            z-index: 0;
+            transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1), right 0.45s ease;
+        }
+
+        /* Vistas */
+        .view-container {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 18px 20px 104px 20px;
+            scrollbar-width: none;
+        }
+
+        .view-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .view {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header superior */
+        .top-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: #FFFFFF;
+        }
+
+        .brand-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 5px;
+            line-height: 1.35;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .mqtt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-pill);
+            border: 1px solid var(--border-subtle);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            transition: all 0.25s ease;
+        }
+
+        .mqtt-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--amber);
+            flex-shrink: 0;
+        }
+
+        .mqtt-badge.connected {
+            border-color: rgba(52, 211, 153, 0.35);
+            color: var(--emerald);
+        }
+
+        .mqtt-badge.connected .mqtt-dot {
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        .mqtt-badge.local {
+            border-color: rgba(251, 191, 36, 0.3);
+            color: var(--amber);
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-pill);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: #363646;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* =========================================
+           VISTA 1: SELECTOR CURVO ("MODOS")
+           ========================================= */
+        .arc-stage {
+            position: relative;
+            flex: 1;
+            min-height: 410px;
+            display: flex;
+            align-items: center;
+            margin: 4px -20px 10px -20px;
+            padding: 0 20px;
+            touch-action: pan-y;
+            user-select: none;
+        }
+
+        .arc-svg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 120px;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .arc-items {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .arc-item {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+            padding: 4px 0;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: right;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+
+        .arc-label {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-dim);
+            transition: all 0.28s ease;
+            letter-spacing: -0.01em;
+        }
+
+        .arc-icon-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bg-pill);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #A0A0AE;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .arc-item.active .arc-label {
+            font-size: 21px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .arc-item.active .arc-icon-wrap {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            background: var(--lavender);
+            color: var(--ink-dark);
+            border-color: var(--lavender-hover);
+            box-shadow: 0 0 28px var(--lavender-glow), 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .arc-item:active .arc-icon-wrap {
+            transform: scale(0.92);
+        }
+
+        /* Botón principal CTA inferior (píldora lila) */
+        .cta-pill {
+            width: 100%;
+            min-height: 58px;
+            border: none;
+            border-radius: var(--radius-pill);
+            background: var(--lavender);
+            color: var(--ink-dark);
+            font-family: var(--font);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(216, 180, 254, 0.25);
+            transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .cta-pill:hover {
+            background: var(--lavender-hover);
+        }
+
+        .cta-pill:active {
+            transform: scale(0.97);
+        }
+
+        .cta-pill.secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            box-shadow: none;
+        }
+
+        .cta-pill.danger {
+            background: rgba(251, 113, 133, 0.15);
+            color: var(--rose);
+            border: 1px solid rgba(251, 113, 133, 0.35);
+            box-shadow: none;
+        }
+
+        /* =========================================
+           HEADER DE SUB-MODOS
+           ========================================= */
+        .mode-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            flex-shrink: 0;
+        }
+
+        .mode-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mode-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .mode-topic {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: monospace;
+            margin-top: 2px;
+        }
+
+        /* =========================================
+           SMART HOME CARDS (REFERENCIA 2)
+           ========================================= */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-card);
+            padding: 18px;
+            margin-bottom: 14px;
+            transition: background 0.25s ease, border-color 0.25s ease, transform 0.16s ease;
+        }
+
+        .card.lavender {
+            background: var(--lavender);
+            border-color: var(--lavender-hover);
+            color: var(--ink-dark);
+            box-shadow: 0 12px 30px rgba(216, 180, 254, 0.22);
+        }
+
+        .card.lavender .muted {
+            color: rgba(17, 16, 20, 0.68);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .muted {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .grid-2 .card {
+            margin-bottom: 0;
+            padding: 16px;
+        }
+
+        /* Toggle switch cápsula */
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 28px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: #252530;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+
+        .toggle-track::after {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle input:checked + .toggle-track {
+            background: var(--lavender);
+        }
+
+        .toggle input:checked + .toggle-track::after {
+            transform: translateX(20px);
+            background: var(--ink-dark);
+        }
+
+        .card.lavender .toggle-track {
+            background: rgba(17, 16, 20, 0.2);
+        }
+
+        .card.lavender .toggle input:checked + .toggle-track {
+            background: var(--ink-dark);
+        }
+
+        .card.lavender .toggle input:checked + .toggle-track::after {
+            background: var(--lavender);
+        }
+
+        /* Slider grueso horizontal tipo cápsula (60px) */
+        .capsule-slider {
+            position: relative;
+            width: 100%;
+            height: 60px;
+            border-radius: 22px;
+            background: #101016;
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .capsule-slider-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 40%;
+            background: var(--lavender);
+            border-radius: 20px;
+            transition: width 0.06s linear;
+            pointer-events: none;
+        }
+
+        .capsule-slider-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding: 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+            mix-blend-mode: normal;
+        }
+
+        .capsule-slider-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        .capsule-slider-val {
+            font-size: 15px;
+            font-weight: 800;
+            color: #FFFFFF;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .capsule-slider input[type="range"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 3;
+            margin: 0;
+        }
+
+        /* Dial circular SVG (Brillo y Pomodoro) */
+        .dial-wrap {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            margin: 4px auto 14px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dial-center {
+            position: absolute;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dial-value {
+            font-size: 46px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .dial-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Chips y botones rápidos */
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            padding: 9px 14px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-pill);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .chip.active {
+            background: var(--lavender);
+            color: var(--ink-dark);
+            border-color: var(--lavender-hover);
+        }
+
+        /* =========================================
+           LATIDO
+           ========================================= */
+        .heart-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 26px 12px;
+            position: relative;
+        }
+
+        .heart-ring {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 2px solid var(--lavender);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .heart-ring.pulse {
+            animation: heartRingPulse 1.1s ease-out;
+        }
+
+        @keyframes heartRingPulse {
+            0% { transform: scale(0.7); opacity: 0.85; }
+            100% { transform: scale(1.65); opacity: 0; }
+        }
+
+        .heart-svg {
+            width: 108px;
+            height: 108px;
+            color: var(--lavender);
+            filter: drop-shadow(0 0 24px rgba(216, 180, 254, 0.55));
+            animation: lubDub 1.8s ease-in-out infinite;
+        }
+
+        .heart-svg.burst {
+            animation: lubDub 0.65s ease-in-out 2;
+            color: var(--rose);
+            filter: drop-shadow(0 0 32px rgba(251, 113, 133, 0.7));
+        }
+
+        @keyframes lubDub {
+            0%   { transform: scale(1); }
+            14%  { transform: scale(1.18); }
+            28%  { transform: scale(1); }
+            42%  { transform: scale(1.26); }
+            70%  { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        /* =========================================
+           OLED 128x64 PREVIEW
+           ========================================= */
+        .oled-bezel {
+            background: #070709;
+            border: 2px solid #2A2A35;
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.9);
+            margin-bottom: 14px;
+        }
+
+        .oled-screen {
+            background: #020307;
+            border: 1px solid rgba(125, 211, 252, 0.25);
+            border-radius: 10px;
+            padding: 10px 12px;
+            min-height: 92px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: #93C5FD;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-shadow: 0 0 8px rgba(147, 197, 253, 0.55);
+        }
+
+        .oled-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            opacity: 0.85;
+            border-bottom: 1px solid rgba(147, 197, 253, 0.2);
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+        }
+
+        .oled-body {
+            font-size: 14px;
+            line-height: 1.3;
+            word-break: break-word;
+            white-space: pre-wrap;
+            min-height: 54px;
+        }
+
+        /* Inputs */
+        .input-field, .textarea-field {
+            width: 100%;
+            background: #101016;
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 13px 15px;
+            color: #FFFFFF;
+            font-family: var(--font);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-field:focus, .textarea-field:focus {
+            border-color: var(--lavender);
+            box-shadow: 0 0 0 3px rgba(216, 180, 254, 0.14);
+        }
+
+        .textarea-field {
+            resize: none;
+            min-height: 78px;
+        }
+
+        input[type="time"] {
+            color-scheme: dark;
+        }
+
+        /* Días de la semana (Alarma) */
+        .day-pills {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .day-pill {
+            height: 36px;
+            border-radius: 12px;
+            background: #101016;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .day-pill.active {
+            background: var(--lavender);
+            color: var(--ink-dark);
+            border-color: var(--lavender-hover);
+        }
+
+        /* Log MQTT */
+        .mqtt-log {
+            background: #0B0B0F;
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 12px;
+            max-height: 220px;
+            overflow-y: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .log-entry {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .log-tx { color: var(--lavender); }
+        .log-rx { color: var(--emerald); }
+        .log-sim { color: var(--amber); }
+
+        /* =========================================
+           BARRA DE NAVEGACIÓN FLOTANTE INFERIOR
+           ========================================= */
+        .floating-nav {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            background: rgba(23, 23, 30, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-pill);
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+        }
+
+        .nav-tab {
+            width: 52px;
+            height: 46px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-tab.active {
+            background: var(--lavender);
+            color: var(--ink-dark);
+            width: 58px;
+            box-shadow: 0 0 18px rgba(216, 180, 254, 0.35);
+        }
+
+        /* Toast flotante */
+        .toast {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translate(-50%, -18px);
+            z-index: 50;
+            background: rgba(23, 23, 30, 0.96);
+            border: 1px solid rgba(216, 180, 254, 0.4);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(216, 180, 254, 0.18);
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 90%;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: #101016;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .row-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .note-box {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(216, 180, 254, 0.08);
+            border: 1px solid rgba(216, 180, 254, 0.22);
+            font-size: 12px;
+            line-height: 1.45;
+            color: #D8D4E2;
+        }
+
+        .rec-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--rose);
+            animation: recBlink 1s infinite;
+        }
+
+        @keyframes recBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Brillo ambiental detrás del selector curvo -->
+    <div id="ambientGlow" class="ambient-glow" style="top: 180px; right: -40px;"></div>
+
+    <!-- Notificación Toast flotante -->
+    <div id="toast" class="toast">
+        <span id="toastIcon">✨</span>
+        <span id="toastText">Listo</span>
+    </div>
+
+    <div class="view-container" id="viewContainer">
+
+        <!-- =======================================================
+             VISTA: SELECTOR CURVO ("MODOS")
+             ======================================================= -->
+        <section id="view-selector" class="view active">
+            <header class="top-header">
+                <div>
+                    <h1 class="brand-title">Lámpara<br>de Magi</h1>
+                    <p class="brand-subtitle">Elegí un modo para controlar la lámpara</p>
+                </div>
+                <div class="header-actions">
+                    <div id="mqttBadge" class="mqtt-badge local" title="Estado de conexión MQTT">
+                        <span class="mqtt-dot"></span>
+                        <span id="mqttBadgeText">Conectando</span>
+                    </div>
+                    <button class="icon-btn" onclick="openTab('settings')" aria-label="Ajustes">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Escenario del arco curvo -->
+            <div class="arc-stage" id="arcStage">
+                <svg class="arc-svg" id="arcSvg" viewBox="0 0 120 440" preserveAspectRatio="none">
+                    <!-- Línea curva sutil -->
+                    <path d="M 122 10 Q 18 220 122 430" fill="none" stroke="rgba(216,180,254,0.22)" stroke-width="1.5" />
+                    <!-- Indicador tipo píldora lila que sigue al modo activo -->
+                    <rect id="arcTick" x="48" y="216" width="22" height="8" rx="4" fill="#D8B4FE" style="filter: drop-shadow(0 0 8px rgba(216,180,254,0.9)); transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);" />
+                </svg>
+
+                <div class="arc-items" id="arcItems"></div>
+            </div>
+
+            <button id="arcCtaBtn" class="cta-pill" onclick="triggerActiveMode()">
+                Abrir Brillo
+            </button>
+        </section>
+
+        <!-- =======================================================
+             VISTA: PANEL RÁPIDO (DASHBOARD SMART HOME)
+             ======================================================= -->
+        <section id="view-dashboard" class="view">
+            <header class="top-header">
+                <div>
+                    <h1 class="brand-title">Panel<br>Rápido</h1>
+                    <p class="brand-subtitle" id="dashProfileLabel">Control desde tu casa</p>
+                </div>
+                <div class="header-actions">
+                    <div id="mqttBadgeDash" class="mqtt-badge local">
+                        <span class="mqtt-dot"></span>
+                        <span id="mqttBadgeTextDash">Local</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tarjeta destacada lila: Brillo -->
+            <div class="card lavender">
+                <div class="row-between" style="margin-bottom: 12px;">
+                    <div>
+                        <div class="card-title" style="font-size:16px;">Luz de la lámpara</div>
+                        <div class="muted" id="dashLightState">Encendida al 40%</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="dashLightToggle" checked onchange="toggleLightFromDash(this.checked)">
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="capsule-slider" style="background: rgba(17,16,20,0.18); border-color: rgba(17,16,20,0.12);">
+                    <div class="capsule-slider-fill" id="dashSliderFill" style="background:#111014;"></div>
+                    <div class="capsule-slider-content">
+                        <span class="capsule-slider-left" style="color:#FFFFFF;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                            Brillo
+                        </span>
+                        <span class="capsule-slider-val" id="dashSliderVal">40%</span>
+                    </div>
+                    <input type="range" id="dashBrightnessRange" min="0" max="100" value="40" oninput="onBrightnessInput(this.value)">
+                </div>
+            </div>
+
+            <!-- Grid 2 columnas: Latido + Alarma -->
+            <div class="grid-2">
+                <div class="card" style="cursor:pointer;" onclick="sendHeartbeat()">
+                    <div class="row-between" style="margin-bottom: 12px;">
+                        <div style="width:38px;height:38px;border-radius:14px;background:var(--lavender-soft);color:var(--lavender);display:flex;align-items:center;justify-content:center;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        </div>
+                        <span class="muted" id="dashHeartCount">0 env.</span>
+                    </div>
+                    <div class="card-title">Mandar latido</div>
+                    <div class="muted" style="margin-top:3px;">Toque instantáneo</div>
+                </div>
+
+                <div class="card">
+                    <div class="row-between" style="margin-bottom: 12px;">
+                        <div style="width:38px;height:38px;border-radius:14px;background:#252530;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="openMode('alarma')">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="dashAlarmToggle" onchange="toggleFirstAlarm(this.checked)">
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                    <div class="card-title" id="dashAlarmTime">07:30</div>
+                    <div class="muted" id="dashAlarmStatus" style="margin-top:3px;">Alarma</div>
+                </div>
+            </div>
+
+            <!-- Grid 2 columnas: Pomodoro + Música -->
+            <div class="grid-2">
+                <div class="card" style="cursor:pointer;" onclick="openMode('pomodoro')">
+                    <div class="muted" id="dashPomoPhase">Focus</div>
+                    <div style="font-size:26px;font-weight:800;margin:4px 0;font-variant-numeric:tabular-nums;" id="dashPomoTime">30:00</div>
+                    <div class="muted">Pomodoro</div>
+                </div>
+
+                <div class="card" style="cursor:pointer;" onclick="openMode('musica')">
+                    <div class="muted">Música MicroSD</div>
+                    <div class="card-title" style="margin:6px 0 4px 0;font-size:15px;" id="dashMusicNow">En pausa</div>
+                    <div class="muted" id="dashMusicVol">Vol 70%</div>
+                </div>
+            </div>
+
+            <!-- Mensaje rápido -->
+            <div class="card">
+                <div class="card-title" style="margin-bottom: 10px;">Mensaje rápido al OLED</div>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="dashMsgInput" class="input-field" maxlength="60" placeholder="Escribile algo...">
+                    <button class="cta-pill" style="width:auto;min-height:46px;padding:0 18px;" onclick="sendQuickMessageFromDash()">Enviar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SUB-MODO 1: BRILLO
+             ======================================================= -->
+        <section id="view-brillo" class="view">
+            <div class="mode-header">
+                <div class="mode-header-left">
+                    <button class="icon-btn" onclick="openTab('selector')" aria-label="Volver">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <div>
+                        <div class="mode-title">Brillo</div>
+                        <div class="mode-topic" id="topicLabelLed">magi/lampara/led</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="text-align:center;">
+                <div class="dial-wrap">
+                    <svg width="210" height="210" viewBox="0 0 210 210">
+                        <circle cx="105" cy="105" r="86" fill="none" stroke="#252530" stroke-width="18" stroke-linecap="round" stroke-dasharray="405 540" transform="rotate(135 105 105)" />
+                        <circle id="brightnessDialArc" cx="105" cy="105" r="86" fill="none" stroke="#D8B4FE" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 540" transform="rotate(135 105 105)" style="filter:drop-shadow(0 0 12px rgba(216,180,254,0.45)); transition: stroke-dasharray 0.15s ease;" />
+                    </svg>
+                    <div class="dial-center">
+                        <span class="dial-value" id="brightnessDialVal">40%</span>
+                        <span class="dial-label" id="brightnessDialState">Luz suave</span>
+                    </div>
+                </div>
+
+                <div class="capsule-slider">
+                    <div class="capsule-slider-fill" id="mainSliderFill"></div>
+                    <div class="capsule-slider-content">
+                        <span class="capsule-slider-left">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                            Intensidad
+                        </span>
+                        <span class="capsule-slider-val" id="mainSliderVal">40%</span>
+                    </div>
+                    <input type="range" id="mainBrightnessRange" min="0" max="100" value="40" oninput="onBrightnessInput(this.value)">
+                </div>
+            </div>
+
+            <div class="grid-2" id="brightnessPresetsGrid">
+                <div class="card preset-card" data-val="0">
+                    <div class="row-between" style="margin-bottom:10px;">
+                        <span class="card-title">Apagada</span>
+                        <label class="toggle"><input type="checkbox" onchange="applyPreset(0, this.checked)"><span class="toggle-track"></span></label>
+                    </div>
+                    <span class="muted">0% · Reposar</span>
+                </div>
+                <div class="card preset-card" data-val="15">
+                    <div class="row-between" style="margin-bottom:10px;">
+                        <span class="card-title">Noche</span>
+                        <label class="toggle"><input type="checkbox" onchange="applyPreset(15, this.checked)"><span class="toggle-track"></span></label>
+                    </div>
+                    <span class="muted">15% · Tenue</span>
+                </div>
+                <div class="card preset-card" data-val="40">
+                    <div class="row-between" style="margin-bottom:10px;">
+                        <span class="card-title">Suave</span>
+                        <label class="toggle"><input type="checkbox" onchange="applyPreset(40, this.checked)"><span class="toggle-track"></span></label>
+                    </div>
+                    <span class="muted">40% · Relax</span>
+                </div>
+                <div class="card preset-card" data-val="100">
+                    <div class="row-between" style="margin-bottom:10px;">
+                        <span class="card-title">Día</span>
+                        <label class="toggle"><input type="checkbox" onchange="applyPreset(100, this.checked)"><span class="toggle-track"></span></label>
+                    </div>
+                    <span class="muted">100% · Máxima</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SUB-MODO 2: LATIDO
+             ======================================================= -->
+        <section id="view-latido" class="view">
+            <div class="mode-header">
+                <div class="mode-header-left">
+                    <button class="icon-btn" onclick="openTab('selector')" aria-label="Volver">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <div>
+                        <div class="mode-title">Latido</div>
+                        <div class="mode-topic" id="topicLabelCmd">magi/lampara/comando</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="magiTouchBanner" class="card lavender" style="display:none; padding:14px 16px;">
+                <div class="row-between">
+                    <div>
+                        <div class="card-title">💜 ¡Magi tocó su lámpara!</div>
+                        <div class="muted" id="magiTouchTime">Recién</div>
+                    </div>
+                    <button class="icon-btn" style="background:rgba(17,16,20,0.12);border:none;color:#111014;" onclick="document.getElementById('magiTouchBanner').style.display='none'">✕</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="heart-stage">
+                    <div id="heartRing" class="heart-ring"></div>
+                    <svg id="heartSvg" class="heart-svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <p class="muted" style="margin-top:16px;text-align:center;">Envía un pulso orgánico <em>lub-dub</em> a la pantalla y la luz de Magi.</p>
+                </div>
+                <button class="cta-pill" onclick="sendHeartbeat()">
+                    Mandar Latido
+                </button>
+            </div>
+
+            <div class="grid-2">
+                <div class="card" style="text-align:center;">
+                    <div class="muted">Enviados</div>
+                    <div style="font-size:32px;font-weight:800;margin-top:4px;color:var(--lavender);" id="sentHearts">0</div>
+                </div>
+                <div class="card" style="text-align:center;">
+                    <div class="muted">Recibidos de Magi</div>
+                    <div style="font-size:32px;font-weight:800;margin-top:4px;color:var(--rose);" id="rxHearts">0</div>
+                </div>
+            </div>
+
+            <button class="cta-pill secondary" style="min-height:48px;font-size:13px;" onclick="simulateIncomingHeartbeat()">
+                Simular toque entrante de Magi
+            </button>
+        </section>
+
+        <!-- =======================================================
+             SUB-MODO 3: MENSAJE (CON PREVIEW OLED 128x64)
+             ======================================================= -->
+        <section id="view-mensaje" class="view">
+            <div class="mode-header">
+                <div class="mode-header-left">
+                    <button class="icon-btn" onclick="openTab('selector')" aria-label="Volver">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <div>
+                        <div class="mode-title">Mensaje</div>
+                        <div class="mode-topic" id="topicLabelText">magi/lampara/texto</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista previa OLED 128x64 -->
+            <div class="oled-bezel">
+                <div class="oled-screen">
+                    <div class="oled-top">
+                        <span>Magi</span>
+                        <span id="oledClock">--:--</span>
+                    </div>
+                    <div class="oled-body" id="oledPreviewText">Escribi un mensaje...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="row-between" style="margin-bottom:8px;">
+                    <span class="card-title">Tu mensaje</span>
+                    <span class="muted" id="msgCharCount">0 / 60</span>
+                </div>
+                <textarea id="msgInput" class="textarea-field" maxlength="60" placeholder="Hola Magi, buenas noches..." oninput="updateOledPreview()"></textarea>
+                <p id="msgAsciiWarn" class="muted" style="color:var(--amber);margin-top:6px;display:none;">
+                    La fuente mini del OLED se ve mejor sin emojis ni caracteres especiales.
+                </p>
+
+                <div class="chip-row" style="margin:12px 0;">
+                    <button class="chip" onclick="useQuickMsg('Buenas noches')">Buenas noches</button>
+                    <button class="chip" onclick="useQuickMsg('Te quiero')">Te quiero</button>
+                    <button class="chip" onclick="useQuickMsg('Toma agua')">Tomá agua</button>
+                    <button class="chip" onclick="useQuickMsg('Ya llegue')">Ya llegué</button>
+                </div>
+
+                <button class="cta-pill" onclick="sendMessage()">Enviar a la pantalla</button>
+            </div>
+
+            <div class="card">
+                <div class="row-between" style="margin-bottom:10px;">
+                    <span class="card-title">Historial enviado</span>
+                    <button class="chip" style="padding:5px 10px;font-size:11px;" onclick="clearMsgHistory()">Limpiar</button>
+                </div>
+                <div class="stack" id="msgHistoryList"></div>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SUB-MODO 4: ALARMA
+             ======================================================= -->
+        <section id="view-alarma" class="view">
+            <div class="mode-header">
+                <div class="mode-header-left">
+                    <button class="icon-btn" onclick="openTab('selector')" aria-label="Volver">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <div>
+                        <div class="mode-title">Alarma</div>
+                        <div class="mode-topic" id="topicLabelAlarm">magi/lampara/alarma</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="row-between" style="margin-bottom:14px;">
+                    <span class="card-title">Nueva / editar alarma</span>
+                    <label class="toggle">
+                        <input type="checkbox" id="alarmActiveInput" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+
+                <input type="time" id="alarmTimeInput" class="input-field" value="07:30" style="font-size:28px;font-weight:800;text-align:center;letter-spacing:0.04em;margin-bottom:14px;">
+
+                <div class="muted" style="margin-bottom:8px;">Repetir días</div>
+                <div class="day-pills" id="alarmDaysContainer" style="margin-bottom:14px;"></div>
+
+                <div class="list-item" style="margin-bottom:14px;">
+                    <div>
+                        <div class="card-title">Amanecer suave</div>
+                        <div class="muted">Sube el brillo 15 min antes</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="alarmSunriseInput" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+
+                <button class="cta-pill" onclick="saveAlarm()">Guardar y sincronizar</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Alarmas guardadas</div>
+                <div class="stack" id="alarmsList"></div>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SUB-MODO 5: MÚSICA (MICROSD WAV)
+             ======================================================= -->
+        <section id="view-musica" class="view">
+            <div class="mode-header">
+                <div class="mode-header-left">
+                    <button class="icon-btn" onclick="openTab('selector')" aria-label="Volver">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <div>
+                        <div class="mode-title">Música</div>
+                        <div class="mode-topic" id="topicLabelMusic">magi/lampara/musica</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2" id="musicGrid"></div>
+
+            <div class="card">
+                <div class="capsule-slider" style="margin-bottom:12px;">
+                    <div class="capsule-slider-fill" id="volSliderFill" style="width:70%;"></div>
+                    <div class="capsule-slider-content">
+                        <span class="capsule-slider-left">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            Volumen
+                        </span>
+                        <span class="capsule-slider-val" id="volSliderVal">70%</span>
+                    </div>
+                    <input type="range" id="volRange" min="0" max="100" value="70" oninput="onVolumeInput(this.value)">
+                </div>
+
+                <button class="cta-pill danger" onclick="stopMusic()">Detener música</button>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SUB-MODO 6: POMODORO
+             ======================================================= -->
+        <section id="view-pomodoro" class="view">
+            <div class="mode-header">
+                <div class="mode-header-left">
+                    <button class="icon-btn" onclick="openTab('selector')" aria-label="Volver">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <div>
+                        <div class="mode-title">Pomodoro</div>
+                        <div class="mode-topic" id="topicLabelPomo">magi/lampara/pomodoro</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="text-align:center;">
+                <div class="chip-row" style="justify-content:center;margin-bottom:10px;">
+                    <button class="chip" id="pomoPreset25" onclick="setPomoPreset(25,5)">25 / 5</button>
+                    <button class="chip active" id="pomoPreset30" onclick="setPomoPreset(30,5)">30 / 5</button>
+                    <button class="chip" id="pomoPreset50" onclick="setPomoPreset(50,10)">50 / 10</button>
+                </div>
+
+                <div class="dial-wrap">
+                    <svg width="210" height="210" viewBox="0 0 210 210">
+                        <circle cx="105" cy="105" r="86" fill="none" stroke="#252530" stroke-width="18" stroke-linecap="round" />
+                        <circle id="pomoDialArc" cx="105" cy="105" r="86" fill="none" stroke="#D8B4FE" stroke-width="18" stroke-linecap="round" stroke-dasharray="540 540" transform="rotate(-90 105 105)" style="filter:drop-shadow(0 0 12px rgba(216,180,254,0.4)); transition: stroke-dashoffset 0.5s linear, stroke 0.3s ease;" />
+                    </svg>
+                    <div class="dial-center">
+                        <span class="dial-value" id="pomoTimeDisplay">30:00</span>
+                        <span class="dial-label" id="pomoPhaseLabel">Focus</span>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <button class="cta-pill" id="pomoStartBtn" onclick="togglePomodoro()">Iniciar</button>
+                    <button class="cta-pill secondary" onclick="resetPomodoro()">Reiniciar</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Personalizar tiempos (min)</div>
+                <div class="grid-2" style="margin-bottom:0;">
+                    <div>
+                        <div class="muted" style="margin-bottom:6px;">Focus</div>
+                        <input type="number" id="pomoFocusInput" class="input-field" min="1" max="120" value="30" onchange="applyCustomPomo()">
+                    </div>
+                    <div>
+                        <div class="muted" style="margin-bottom:6px;">Descanso</div>
+                        <input type="number" id="pomoBreakInput" class="input-field" min="1" max="60" value="5" onchange="applyCustomPomo()">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =======================================================
+             SUB-MODO 7: VOZ
+             ======================================================= -->
+        <section id="view-voz" class="view">
+            <div class="mode-header">
+                <div class="mode-header-left">
+                    <button class="icon-btn" onclick="openTab('selector')" aria-label="Volver">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <div>
+                        <div class="mode-title">Nota de Voz</div>
+                        <div class="mode-topic">Grabadora · máx 15s</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="note-box" style="margin-bottom:14px;">
+                <span>ℹ️</span>
+                <div>
+                    El audio crudo del navegador no puede enviarse directo por MQTT al ESP-IDF sin un pequeño servidor puente que lo convierta a <strong>WAV mono 16 kHz</strong>. Podés grabar, escuchar o descargar tu nota acá y conectar tu URL puente cuando la tengas.
+                </div>
+            </div>
+
+            <div class="card" style="text-align:center;">
+                <div id="recStatus" class="row-between" style="justify-content:center;gap:8px;margin-bottom:14px;">
+                    <span class="muted">Listo para grabar</span>
+                </div>
+                <div style="font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;margin-bottom:18px;" id="recTimer">00:00</div>
+
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <button class="cta-pill" id="recStartBtn" onclick="startRecording()">Grabar</button>
+                    <button class="cta-pill secondary" id="recStopBtn" onclick="stopRecording()" disabled>Detener</button>
+                </div>
+
+                <div id="recPreviewWrap" style="display:none;margin-top:14px;text-align:left;">
+                    <audio id="recAudio" controls style="width:100%;margin-bottom:10px;"></audio>
+                    <div class="grid-2" style="margin-bottom:0;">
+                        <a id="recDownloadLink" class="cta-pill secondary" download="nota_magi.webm" style="text-decoration:none;min-height:46px;font-size:13px;">Descargar</a>
+                        <button class="cta-pill" style="min-height:46px;font-size:13px;" onclick="uploadVoiceToBridge()">Enviar a puente</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:8px;">URL del servidor puente (opcional)</div>
+                <input type="url" id="bridgeUrlInput" class="input-field" placeholder="https://tu-puente.ejemplo/upload" onchange="saveSettings()">
+            </div>
+        </section>
+
+        <!-- =======================================================
+             VISTA: AJUSTES & REGISTRO MQTT
+             ======================================================= -->
+        <section id="view-settings" class="view">
+            <header class="top-header">
+                <div>
+                    <h1 class="brand-title">Ajustes y<br>Registro</h1>
+                    <p class="brand-subtitle">Red MQTT, perfiles y actividad</p>
+                </div>
+            </header>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Perfil de uso</div>
+                <div class="chip-row">
+                    <button class="chip active" id="profMine" onclick="setProfile('Desde mi casa')">Desde mi casa</button>
+                    <button class="chip" id="profMagi" onclick="setProfile('Casa de Magi')">Casa de Magi</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">Conexión HiveMQ (WebSockets)</div>
+                <div class="muted" style="margin-bottom:6px;">URL del Broker</div>
+                <input type="text" id="brokerUrlInput" class="input-field" style="margin-bottom:8px;" value="wss://broker.hivemq.com:8884/mqtt">
+                <div class="chip-row" style="margin-bottom:12px;">
+                    <button class="chip" onclick="document.getElementById('brokerUrlInput').value='wss://broker.hivemq.com:8884/mqtt'">WSS 8884 (HTTPS)</button>
+                    <button class="chip" onclick="document.getElementById('brokerUrlInput').value='ws://broker.hivemq.com:8000/mqtt'">WS 8000 (Local)</button>
+                </div>
+
+                <div class="muted" style="margin-bottom:6px;">Prefijo de tópicos</div>
+                <input type="text" id="topicPrefixInput" class="input-field" style="margin-bottom:12px;" value="magi/lampara">
+
+                <button class="cta-pill" onclick="saveSettingsAndReconnect()">Guardar y reconectar</button>
+            </div>
+
+            <div class="card">
+                <div class="row-between" style="margin-bottom:10px;">
+                    <span class="card-title">Registro MQTT en vivo</span>
+                    <button class="chip" style="padding:5px 10px;font-size:11px;" onclick="clearMqttLog()">Limpiar</button>
+                </div>
+                <div class="mqtt-log" id="mqttLogBox"></div>
+            </div>
+
+            <div class="note-box">
+                <span>📱</span>
+                <div>
+                    <strong>Instalar como app:</strong> En Chrome o Safari tocá el menú del navegador y elegí <em>"Agregar a pantalla de inicio"</em> para abrirla a pantalla completa sin barras.
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Barra de navegación flotante inferior (3 pestañas) -->
+    <nav class="floating-nav" aria-label="Navegación principal">
+        <button class="nav-tab active" id="nav-selector" onclick="openTab('selector')" title="Selector Curvo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 4a12 12 0 0 0 0 16"/><circle cx="11" cy="12" r="2.5"/></svg>
+        </button>
+        <button class="nav-tab" id="nav-dashboard" onclick="openTab('dashboard')" title="Panel Rápido">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        </button>
+        <button class="nav-tab" id="nav-settings" onclick="openTab('settings')" title="Ajustes y Registro">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+    </nav>
+</div>
+
+<script>
+    // =========================================================================
+    // ESTADO GENERAL Y PERSISTENCIA (localStorage)
+    // =========================================================================
+    const MODES = [
+        { id: 'brillo',   label: 'Brillo',   cta: 'Abrir Brillo',   icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>' },
+        { id: 'latido',   label: 'Latido',   cta: 'Enviar Latido',  icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' },
+        { id: 'mensaje',  label: 'Mensaje',  cta: 'Escribir Mensaje', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
+        { id: 'alarma',   label: 'Alarma',   cta: 'Configurar Alarma', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg>' },
+        { id: 'musica',   label: 'Música',   cta: 'Abrir Música',   icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' },
+        { id: 'pomodoro', label: 'Pomodoro', cta: 'Abrir Pomodoro', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' },
+        { id: 'voz',      label: 'Voz',      cta: 'Grabar Voz',     icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>' }
+    ];
+
+    const DAY_LABELS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    const STORAGE_KEY = 'lampara_magi_pwa_v2';
+
+    let state = {
+        activeArcIndex: 0,
+        brightness: 40,
+        lastNonZeroBrightness: 40,
+        sentHearts: 0,
+        rxHearts: 0,
+        msgHistory: ['Buenas noches', 'Te quiero'],
+        alarms: [
+            { id: 1, hora: '07:30', activa: false, amanecer: true, dias: [1, 2, 3, 4, 5] }
+        ],
+        tracks: [
+            { id: 'tema1', title: 'Lo-Fi Noche' },
+            { id: 'tema2', title: 'Piano Suave' },
+            { id: 'campana', title: 'Campanita' },
+            { id: 'lluvia', title: 'Lluvia Calma' }
+        ],
+        playingTrack: null,
+        volume: 70,
+        profile: 'Desde mi casa',
+        brokerUrl: 'wss://broker.hivemq.com:8884/mqtt',
+        topicPrefix: 'magi/lampara',
+        bridgeUrl: '',
+        mqttLogs: []
+    };
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                state = { ...state, ...parsed };
+            }
+        } catch (e) {}
+    }
+
+    function saveSettings() {
+        state.bridgeUrl = document.getElementById('bridgeUrlInput').value.trim();
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    // =========================================================================
+    // TOAST / FEEDBACK
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(icon, text) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastIcon').textContent = icon;
+        document.getElementById('toastText').textContent = text;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // =========================================================================
+    // MQTT OVER WEBSOCKETS
+    // =========================================================================
+    let mqttClient = null;
+    let mqttConnected = false;
+
+    function updateMqttBadge(connected, label) {
+        mqttConnected = connected;
+        const b1 = document.getElementById('mqttBadge');
+        const t1 = document.getElementById('mqttBadgeText');
+        const b2 = document.getElementById('mqttBadgeDash');
+        const t2 = document.getElementById('mqttBadgeTextDash');
+        [b1, b2].forEach(b => {
+            b.classList.remove('connected', 'local');
+            b.classList.add(connected ? 'connected' : 'local');
+        });
+        t1.textContent = label;
+        t2.textContent = label;
+    }
+
+    function addMqttLog(dir, topic, payload) {
+        const now = new Date();
+        const ts = now.toTimeString().slice(0, 8);
+        state.mqttLogs.unshift({ ts, dir, topic, payload });
+        if (state.mqttLogs.length > 35) state.mqttLogs.pop();
+        renderMqttLog();
+    }
+
+    function renderMqttLog() {
+        const box = document.getElementById('mqttLogBox');
+        if (!state.mqttLogs.length) {
+            box.innerHTML = '<div class="muted" style="text-align:center;padding:8px;">Sin paquetes todavía</div>';
+            return;
+        }
+        box.innerHTML = state.mqttLogs.map(item => {
+            const cls = item.dir === 'RX' ? 'log-rx' : (item.dir === 'SIM' ? 'log-sim' : 'log-tx');
+            return `<div class="log-entry">
+                <span class="${cls}">[${item.ts}] ${item.dir} · ${item.topic}</span>
+                <span style="color:#E5E7EB;">${escapeHtml(item.payload)}</span>
+            </div>`;
+        }).join('');
+    }
+
+    function clearMqttLog() {
+        state.mqttLogs = [];
+        renderMqttLog();
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    function connectMqtt() {
+        if (typeof mqtt === 'undefined') {
+            updateMqttBadge(false, 'Modo local');
+            return;
+        }
+        if (mqttClient) {
+            try { mqttClient.end(true); } catch (e) {}
+        }
+        updateMqttBadge(false, 'Reconectando');
+        const clientId = 'magi_pwa_' + Math.random().toString(16).slice(2, 10);
+
+        try {
+            mqttClient = mqtt.connect(state.brokerUrl, {
+                clientId,
+                clean: true,
+                connectTimeout: 7000,
+                reconnectPeriod: 5000
+            });
+
+            mqttClient.on('connect', () => {
+                updateMqttBadge(true, 'HiveMQ OK');
+                const tactoTopic = `${state.topicPrefix}/tacto`;
+                mqttClient.subscribe(tactoTopic);
+                addMqttLog('RX', tactoTopic, 'Suscripto a toques de Magi');
+            });
+
+            mqttClient.on('message', (topic, message) => {
+                const payload = message.toString();
+                addMqttLog('RX', topic, payload);
+                if (topic === `${state.topicPrefix}/tacto` && payload.toLowerCase().includes('latido')) {
+                    handleIncomingHeartbeat();
+                }
+            });
+
+            mqttClient.on('error', () => updateMqttBadge(false, 'Modo local'));
+            mqttClient.on('offline', () => updateMqttBadge(false, 'Modo local'));
+            mqttClient.on('close', () => {
+                if (!mqttConnected) updateMqttBadge(false, 'Modo local');
+            });
+        } catch (err) {
+            updateMqttBadge(false, 'Modo local');
+        }
+    }
+
+    function publishMqtt(subtopic, payload) {
+        const fullTopic = `${state.topicPrefix}/${subtopic}`;
+        const str = String(payload);
+        if (mqttClient && mqttConnected) {
+            mqttClient.publish(fullTopic, str);
+            addMqttLog('TX', fullTopic, str);
+        } else {
+            addMqttLog('SIM', fullTopic, str);
+        }
+    }
+
+    function updateTopicLabels() {
+        const p = state.topicPrefix;
+        document.getElementById('topicLabelLed').textContent = `${p}/led`;
+        document.getElementById('topicLabelCmd').textContent = `${p}/comando`;
+        document.getElementById('topicLabelText').textContent = `${p}/texto`;
+        document.getElementById('topicLabelAlarm').textContent = `${p}/alarma`;
+        document.getElementById('topicLabelMusic').textContent = `${p}/musica`;
+        document.getElementById('topicLabelPomo').textContent = `${p}/pomodoro`;
+    }
+
+    function saveSettingsAndReconnect() {
+        state.brokerUrl = document.getElementById('brokerUrlInput').value.trim() || 'wss://broker.hivemq.com:8884/mqtt';
+        state.topicPrefix = (document.getElementById('topicPrefixInput').value.trim() || 'magi/lampara').replace(/\/+$/, '');
+        saveSettings();
+        updateTopicLabels();
+        connectMqtt();
+        showToast('🔄', 'Ajustes guardados, reconectando...');
+    }
+
+    function setProfile(name) {
+        state.profile = name;
+        document.getElementById('dashProfileLabel').textContent = name;
+        document.getElementById('profMine').classList.toggle('active', name === 'Desde mi casa');
+        document.getElementById('profMagi').classList.toggle('active', name === 'Casa de Magi');
+        saveSettings();
+        showToast('📍', `Perfil: ${name}`);
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN PRINCIPAL Y SELECTOR CURVO
+    // =========================================================================
+    function openTab(tab) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${tab}`).classList.add('active');
+        document.querySelectorAll('.nav-tab').forEach(n => n.classList.remove('active'));
+        const navBtn = document.getElementById(`nav-${tab}`);
+        if (navBtn) navBtn.classList.add('active');
+        document.getElementById('viewContainer').scrollTop = 0;
+    }
+
+    function openMode(modeId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${modeId}`).classList.add('active');
+        document.querySelectorAll('.nav-tab').forEach(n => n.classList.remove('active'));
+        document.getElementById('nav-selector').classList.add('active');
+        document.getElementById('viewContainer').scrollTop = 0;
+    }
+
+    function renderArcSelector() {
+        const container = document.getElementById('arcItems');
+        const active = state.activeArcIndex;
+
+        container.innerHTML = MODES.map((m, i) => {
+            const dist = i - active;
+            // Curva hacia la izquierda en el centro y hacia la derecha en extremos
+            const curveX = Math.pow(dist, 2) * 5.2;
+            const translateX = -Math.max(0, 62 - curveX);
+            const opacity = Math.max(0.38, 1 - Math.abs(dist) * 0.17);
+            const isActive = i === active;
+
+            return `<button class="arc-item ${isActive ? 'active' : ''}"
+                style="transform: translateX(${translateX}px); opacity: ${opacity};"
+                onclick="onArcItemClick(${i})" aria-label="${m.label}">
+                <span class="arc-label">${m.label}</span>
+                <span class="arc-icon-wrap">${m.icon}</span>
+            </button>`;
+        }).join('');
+
+        // Actualizar posición vertical del tick lila en el SVG
+        const tick = document.getElementById('arcTick');
+        const yPos = 68 + active * 50;
+        const tNorm = (yPos - 220) / 220;
+        const xArc = 68 + (tNorm * tNorm) * 42;
+        tick.setAttribute('y', yPos);
+        tick.setAttribute('x', xArc);
+
+        // Mover brillo ambiental
+        document.getElementById('ambientGlow').style.top = `${80 + active * 42}px`;
+
+        // Actualizar botón inferior CTA
+        document.getElementById('arcCtaBtn').textContent = MODES[active].cta;
+    }
+
+    function onArcItemClick(index) {
+        if (state.activeArcIndex === index) {
+            triggerActiveMode();
+        } else {
+            state.activeArcIndex = index;
+            renderArcSelector();
+        }
+    }
+
+    function triggerActiveMode() {
+        const mode = MODES[state.activeArcIndex];
+        openMode(mode.id);
+    }
+
+    // Soporte de teclado y scroll / touch en el arco
+    document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('view-selector').classList.contains('active')) return;
+        if (e.key === 'ArrowDown') {
+            state.activeArcIndex = (state.activeArcIndex + 1) % MODES.length;
+            renderArcSelector();
+        } else if (e.key === 'ArrowUp') {
+            state.activeArcIndex = (state.activeArcIndex - 1 + MODES.length) % MODES.length;
+            renderArcSelector();
+        } else if (e.key === 'Enter') {
+            triggerActiveMode();
+        }
+    });
+
+    let wheelLock = false;
+    document.getElementById('arcStage').addEventListener('wheel', (e) => {
+        if (wheelLock) return;
+        if (Math.abs(e.deltaY) < 12) return;
+        wheelLock = true;
+        if (e.deltaY > 0) {
+            state.activeArcIndex = (state.activeArcIndex + 1) % MODES.length;
+        } else {
+            state.activeArcIndex = (state.activeArcIndex - 1 + MODES.length) % MODES.length;
+        }
+        renderArcSelector();
+        setTimeout(() => wheelLock = false, 140);
+    }, { passive: true });
+
+    // =========================================================================
+    // 1. BRILLO
+    // =========================================================================
+    let ledDebounce = null;
+    function updateBrightnessUI(val) {
+        const pct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+        state.brightness = pct;
+        if (pct > 0) state.lastNonZeroBrightness = pct;
+
+        // Dial SVG (arco 270° = 405 sobre circunferencia 540)
+        const arcLen = (pct / 100) * 405;
+        document.getElementById('brightnessDialArc').setAttribute('stroke-dasharray', `${arcLen} 540`);
+        document.getElementById('brightnessDialVal').textContent = `${pct}%`;
+        document.getElementById('brightnessDialState').textContent =
+            pct === 0 ? 'Apagada' : (pct <= 20 ? 'Modo noche' : (pct <= 55 ? 'Luz suave' : 'Brillo alto'));
+
+        // Sliders
+        document.getElementById('mainBrightnessRange').value = pct;
+        document.getElementById('mainSliderFill').style.width = `${pct}%`;
+        document.getElementById('mainSliderVal').textContent = `${pct}%`;
+
+        document.getElementById('dashBrightnessRange').value = pct;
+        document.getElementById('dashSliderFill').style.width = `${pct}%`;
+        document.getElementById('dashSliderVal').textContent = `${pct}%`;
+        document.getElementById('dashLightToggle').checked = pct > 0;
+        document.getElementById('dashLightState').textContent = pct > 0 ? `Encendida al ${pct}%` : 'Apagada';
+
+        // Presets cards
+        document.querySelectorAll('.preset-card').forEach(card => {
+            const cVal = parseInt(card.dataset.val, 10);
+            const active = cVal === pct;
+            card.classList.toggle('lavender', active);
+            card.querySelector('input[type="checkbox"]').checked = active;
+        });
+    }
+
+    function onBrightnessInput(val) {
+        const pct = parseInt(val, 10);
+        updateBrightnessUI(pct);
+        clearTimeout(ledDebounce);
+        ledDebounce = setTimeout(() => {
+            publishMqtt('led', pct);
+            saveSettings();
+        }, 120);
+    }
+
+    function applyPreset(val, checked) {
+        const target = checked ? val : 0;
+        updateBrightnessUI(target);
+        publishMqtt('led', target);
+        publishMqtt('comando', `luz:${target}`);
+        saveSettings();
+        showToast('💡', `Luz al ${target}%`);
+    }
+
+    function toggleLightFromDash(on) {
+        const target = on ? (state.lastNonZeroBrightness || 40) : 0;
+        updateBrightnessUI(target);
+        publishMqtt('led', target);
+        publishMqtt('comando', `luz:${target}`);
+        saveSettings();
+    }
+
+    // =========================================================================
+    // 2. LATIDO
+    // =========================================================================
+    function sendHeartbeat() {
+        state.sentHearts++;
+        document.getElementById('sentHearts').textContent = state.sentHearts;
+        document.getElementById('dashHeartCount').textContent = `${state.sentHearts} env.`;
+        publishMqtt('comando', 'latido');
+        saveSettings();
+
+        const svg = document.getElementById('heartSvg');
+        const ring = document.getElementById('heartRing');
+        svg.classList.remove('burst');
+        ring.classList.remove('pulse');
+        void svg.offsetWidth;
+        svg.classList.add('burst');
+        ring.classList.add('pulse');
+        if (navigator.vibrate) navigator.vibrate([60, 60, 90]);
+        showToast('💜', 'Latido enviado a Magi');
+        setTimeout(() => svg.classList.remove('burst'), 1350);
+    }
+
+    function handleIncomingHeartbeat() {
+        state.rxHearts++;
+        document.getElementById('rxHearts').textContent = state.rxHearts;
+        const banner = document.getElementById('magiTouchBanner');
+        banner.style.display = 'block';
+        document.getElementById('magiTouchTime').textContent = `Recibido a las ${new Date().toTimeString().slice(0, 5)}`;
+        saveSettings();
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 140]);
+        showToast('❤️', '¡Magi tocó su lámpara!');
+    }
+
+    function simulateIncomingHeartbeat() {
+        addMqttLog('SIM', `${state.topicPrefix}/tacto`, 'latido');
+        handleIncomingHeartbeat();
+    }
+
+    // =========================================================================
+    // 3. MENSAJE + PREVIEW OLED 128x64
+    // =========================================================================
+    function updateOledPreview() {
+        const input = document.getElementById('msgInput');
+        const text = input.value;
+        document.getElementById('msgCharCount').textContent = `${text.length} / 60`;
+        document.getElementById('oledPreviewText').textContent = text || 'Escribi un mensaje...';
+        const hasNonAscii = /[^\x20-\x7E]/.test(text);
+        document.getElementById('msgAsciiWarn').style.display = hasNonAscii ? 'block' : 'none';
+    }
+
+    function useQuickMsg(text) {
+        document.getElementById('msgInput').value = text;
+        updateOledPreview();
+    }
+
+    function sendMessage() {
+        const text = document.getElementById('msgInput').value.trim();
+        if (!text) return showToast('✏️', 'Escribí un mensaje primero');
+        publishMqtt('texto', text);
+        state.msgHistory.unshift(text);
+        if (state.msgHistory.length > 8) state.msgHistory.pop();
+        saveSettings();
+        renderMsgHistory();
+        document.getElementById('msgInput').value = '';
+        updateOledPreview();
+        showToast('✉️', 'Mensaje enviado al OLED');
+    }
+
+    function sendQuickMessageFromDash() {
+        const input = document.getElementById('dashMsgInput');
+        const text = input.value.trim();
+        if (!text) return showToast('✏️', 'Escribí un mensaje');
+        publishMqtt('texto', text);
+        state.msgHistory.unshift(text);
+        if (state.msgHistory.length > 8) state.msgHistory.pop();
+        saveSettings();
+        renderMsgHistory();
+        input.value = '';
+        showToast('✉️', 'Enviado al OLED');
+    }
+
+    function renderMsgHistory() {
+        const list = document.getElementById('msgHistoryList');
+        if (!state.msgHistory.length) {
+            list.innerHTML = '<div class="muted">Todavía no enviaste mensajes</div>';
+            return;
+        }
+        list.innerHTML = state.msgHistory.map(m =>
+            `<div class="list-item" style="cursor:pointer;" onclick="useQuickMsg('${escapeHtml(m)}')">
+                <span style="font-size:13px;">${escapeHtml(m)}</span>
+                <span class="muted">Reusar</span>
+            </div>`
+        ).join('');
+    }
+
+    function clearMsgHistory() {
+        state.msgHistory = [];
+        saveSettings();
+        renderMsgHistory();
+    }
+
+    // =========================================================================
+    // 4. ALARMA
+    // =========================================================================
+    let selectedAlarmDays = [1, 2, 3, 4, 5];
+
+    function renderDayPills() {
+        const c = document.getElementById('alarmDaysContainer');
+        c.innerHTML = DAY_LABELS.map((lbl, idx) => {
+            const dNum = idx + 1;
+            const active = selectedAlarmDays.includes(dNum);
+            return `<button class="day-pill ${active ? 'active' : ''}" onclick="toggleAlarmDay(${dNum})">${lbl}</button>`;
+        }).join('');
+    }
+
+    function toggleAlarmDay(dNum) {
+        if (selectedAlarmDays.includes(dNum)) {
+            selectedAlarmDays = selectedAlarmDays.filter(d => d !== dNum);
+        } else {
+            selectedAlarmDays.push(dNum);
+            selectedAlarmDays.sort();
+        }
+        renderDayPills();
+    }
+
+    function saveAlarm() {
+        const hora = document.getElementById('alarmTimeInput').value || '07:30';
+        const activa = document.getElementById('alarmActiveInput').checked;
+        const amanecer = document.getElementById('alarmSunriseInput').checked;
+        const payloadObj = { hora, activa, amanecer, dias: [...selectedAlarmDays] };
+
+        const existingIdx = state.alarms.findIndex(a => a.hora === hora);
+        if (existingIdx >= 0) {
+            state.alarms[existingIdx] = { ...state.alarms[existingIdx], ...payloadObj };
+        } else {
+            state.alarms.unshift({ id: Date.now(), ...payloadObj });
+        }
+
+        publishMqtt('alarma', JSON.stringify(payloadObj));
+        saveSettings();
+        renderAlarms();
+        showToast('⏰', `Alarma ${hora} ${activa ? 'activa' : 'pausada'}`);
+    }
+
+    function toggleAlarmItem(id, checked) {
+        const al = state.alarms.find(a => a.id === id);
+        if (!al) return;
+        al.activa = checked;
+        publishMqtt('alarma', JSON.stringify({ hora: al.hora, activa: al.activa, amanecer: al.amanecer, dias: al.dias }));
+        saveSettings();
+        renderAlarms();
+    }
+
+    function toggleFirstAlarm(checked) {
+        if (!state.alarms.length) return;
+        toggleAlarmItem(state.alarms[0].id, checked);
+    }
+
+    function deleteAlarm(id) {
+        state.alarms = state.alarms.filter(a => a.id !== id);
+        saveSettings();
+        renderAlarms();
+    }
+
+    function renderAlarms() {
+        const list = document.getElementById('alarmsList');
+        if (!state.alarms.length) {
+            list.innerHTML = '<div class="muted">No hay alarmas guardadas</div>';
+            document.getElementById('dashAlarmTime').textContent = '--:--';
+            document.getElementById('dashAlarmStatus').textContent = 'Sin alarma';
+            document.getElementById('dashAlarmToggle').checked = false;
+            return;
+        }
+        const first = state.alarms[0];
+        document.getElementById('dashAlarmTime').textContent = first.hora;
+        document.getElementById('dashAlarmStatus').textContent = first.activa ? (first.amanecer ? 'Amanecer ON' : 'Activa') : 'Desactivada';
+        document.getElementById('dashAlarmToggle').checked = first.activa;
+
+        list.innerHTML = state.alarms.map(a => {
+            const diasTxt = a.dias.length ? a.dias.map(d => DAY_LABELS[d - 1]).join(' ') : 'Una vez';
+            return `<div class="list-item">
+                <div>
+                    <div style="font-size:18px;font-weight:800;">${a.hora}</div>
+                    <div class="muted">${diasTxt}${a.amanecer ? ' · Amanecer' : ''}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <label class="toggle">
+                        <input type="checkbox" ${a.activa ? 'checked' : ''} onchange="toggleAlarmItem(${a.id}, this.checked)">
+                        <span class="toggle-track"></span>
+                    </label>
+                    <button class="icon-btn" style="width:30px;height:30px;" onclick="deleteAlarm(${a.id})" aria-label="Borrar">✕</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    // =========================================================================
+    // 5. MÚSICA (MICROSD WAV)
+    // =========================================================================
+    function renderMusicGrid() {
+        const grid = document.getElementById('musicGrid');
+        grid.innerHTML = state.tracks.map(t => {
+            const active = state.playingTrack === t.id;
+            return `<div class="card ${active ? 'lavender' : ''}" style="cursor:pointer;" onclick="playTrack('${t.id}')">
+                <div class="row-between" style="margin-bottom:10px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    <button class="icon-btn" style="width:28px;height:28px;${active ? 'background:rgba(17,16,20,0.12);border:none;color:#111014;' : ''}" onclick="event.stopPropagation(); renameTrack('${t.id}')" title="Editar nombre">✎</button>
+                </div>
+                <div class="card-title">${escapeHtml(t.title)}</div>
+                <div class="muted" style="margin-top:2px;">${t.id}.wav</div>
+            </div>`;
+        }).join('');
+
+        const current = state.tracks.find(t => t.id === state.playingTrack);
+        document.getElementById('dashMusicNow').textContent = current ? current.title : 'En pausa';
+        document.getElementById('dashMusicVol').textContent = `Vol ${state.volume}%`;
+    }
+
+    function playTrack(id) {
+        state.playingTrack = id;
+        publishMqtt('musica', id);
+        renderMusicGrid();
+        const t = state.tracks.find(x => x.id === id);
+        showToast('🎵', `Reproduciendo: ${t ? t.title : id}`);
+    }
+
+    function stopMusic() {
+        state.playingTrack = null;
+        publishMqtt('musica', 'stop');
+        renderMusicGrid();
+        showToast('⏹️', 'Música detenida');
+    }
+
+    function renameTrack(id) {
+        const t = state.tracks.find(x => x.id === id);
+        if (!t) return;
+        const next = prompt(`Nombre visible para ${id}.wav:`, t.title);
+        if (next && next.trim()) {
+            t.title = next.trim().slice(0, 22);
+            saveSettings();
+            renderMusicGrid();
+        }
+    }
+
+    let volDebounce = null;
+    function onVolumeInput(val) {
+        const v = parseInt(val, 10);
+        state.volume = v;
+        document.getElementById('volSliderFill').style.width = `${v}%`;
+        document.getElementById('volSliderVal').textContent = `${v}%`;
+        document.getElementById('dashMusicVol').textContent = `Vol ${v}%`;
+        clearTimeout(volDebounce);
+        volDebounce = setTimeout(() => {
+            publishMqtt('musica', `vol:${v}`);
+            saveSettings();
+        }, 140);
+    }
+
+    // =========================================================================
+    // 6. POMODORO (DEFAULT 30m FOCUS / 5m DESCANSO)
+    // =========================================================================
+    let pomo = {
+        focusMin: 30,
+        breakMin: 5,
+        phase: 'focus', // 'focus' | 'break'
+        remainingSec: 30 * 60,
+        running: false,
+        intervalId: null
+    };
+
+    function formatMMSS(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderPomodoro() {
+        const total = (pomo.phase === 'focus' ? pomo.focusMin : pomo.breakMin) * 60;
+        const progress = total > 0 ? pomo.remainingSec / total : 0;
+        const circumference = 540;
+        const offset = circumference * (1 - progress);
+
+        const arc = document.getElementById('pomoDialArc');
+        arc.style.strokeDashoffset = offset;
+        arc.style.stroke = pomo.phase === 'focus' ? '#D8B4FE' : '#34D399';
+
+        const timeStr = formatMMSS(pomo.remainingSec);
+        const phaseTxt = pomo.phase === 'focus' ? 'Focus' : 'Descanso';
+
+        document.getElementById('pomoTimeDisplay').textContent = timeStr;
+        document.getElementById('pomoPhaseLabel').textContent = phaseTxt;
+        document.getElementById('pomoStartBtn').textContent = pomo.running ? 'Pausar' : 'Iniciar';
+
+        document.getElementById('dashPomoTime').textContent = timeStr;
+        document.getElementById('dashPomoPhase').textContent = phaseTxt;
+    }
+
+    function setPomoPreset(f, b) {
+        stopPomoTimer();
+        pomo.focusMin = f;
+        pomo.breakMin = b;
+        pomo.phase = 'focus';
+        pomo.remainingSec = f * 60;
+        document.getElementById('pomoFocusInput').value = f;
+        document.getElementById('pomoBreakInput').value = b;
+        ['25', '30', '50'].forEach(k => {
+            document.getElementById(`pomoPreset${k}`).classList.toggle('active', parseInt(k, 10) === f);
+        });
+        renderPomodoro();
+    }
+
+    function applyCustomPomo() {
+        const f = Math.max(1, Math.min(120, parseInt(document.getElementById('pomoFocusInput').value, 10) || 30));
+        const b = Math.max(1, Math.min(60, parseInt(document.getElementById('pomoBreakInput').value, 10) || 5));
+        stopPomoTimer();
+        pomo.focusMin = f;
+        pomo.breakMin = b;
+        pomo.phase = 'focus';
+        pomo.remainingSec = f * 60;
+        renderPomodoro();
+    }
+
+    function stopPomoTimer() {
+        pomo.running = false;
+        if (pomo.intervalId) {
+            clearInterval(pomo.intervalId);
+            pomo.intervalId = null;
+        }
+    }
+
+    function togglePomodoro() {
+        if (pomo.running) {
+            stopPomoTimer();
+            publishMqtt('pomodoro', 'pause');
+            renderPomodoro();
+        } else {
+            pomo.running = true;
+            publishMqtt('pomodoro', `start:${pomo.focusMin}:${pomo.breakMin}`);
+            pomo.intervalId = setInterval(() => {
+                if (pomo.remainingSec > 0) {
+                    pomo.remainingSec--;
+                } else {
+                    if (pomo.phase === 'focus') {
+                        pomo.phase = 'break';
+                        pomo.remainingSec = pomo.breakMin * 60;
+                        showToast('🌿', '¡Hora de descansar!');
+                        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+                    } else {
+                        pomo.phase = 'focus';
+                        pomo.remainingSec = pomo.focusMin * 60;
+                        showToast('🎯', '¡De vuelta a Focus!');
+                    }
+                }
+                renderPomodoro();
+            }, 1000);
+            renderPomodoro();
+        }
+    }
+
+    function resetPomodoro() {
+        stopPomoTimer();
+        pomo.phase = 'focus';
+        pomo.remainingSec = pomo.focusMin * 60;
+        publishMqtt('pomodoro', 'stop');
+        renderPomodoro();
+    }
+
+    // =========================================================================
+    // 7. VOZ (MediaRecorder API)
+    // =========================================================================
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recBlob = null;
+    let recInterval = null;
+    let recSeconds = 0;
+
+    async function startRecording() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            recChunks = [];
+            recBlob = null;
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+            mediaRecorder.onstop = () => {
+                recBlob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                const url = URL.createObjectURL(recBlob);
+                document.getElementById('recAudio').src = url;
+                document.getElementById('recDownloadLink').href = url;
+                document.getElementById('recPreviewWrap').style.display = 'block';
+                stream.getTracks().forEach(t => t.stop());
+            };
+            mediaRecorder.start();
+            recSeconds = 0;
+            document.getElementById('recTimer').textContent = '00:00';
+            document.getElementById('recStatus').innerHTML = '<span class="rec-dot"></span><span style="color:var(--rose);font-weight:700;">Grabando...</span>';
+            document.getElementById('recStartBtn').disabled = true;
+            document.getElementById('recStopBtn').disabled = false;
+
+            recInterval = setInterval(() => {
+                recSeconds++;
+                document.getElementById('recTimer').textContent = `00:${String(recSeconds).padStart(2, '0')}`;
+                if (recSeconds >= 15) stopRecording();
+            }, 1000);
+        } catch (err) {
+            showToast('🎙️', 'No se pudo acceder al micrófono');
+        }
+    }
+
+    function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+        }
+        clearInterval(recInterval);
+        document.getElementById('recStatus').innerHTML = '<span class="muted">Grabación lista</span>';
+        document.getElementById('recStartBtn').disabled = false;
+        document.getElementById('recStopBtn').disabled = true;
+    }
+
+    async function uploadVoiceToBridge() {
+        const url = document.getElementById('bridgeUrlInput').value.trim();
+        if (!url) return showToast('⚙️', 'Configurá la URL del puente primero');
+        if (!recBlob) return showToast('🎙️', 'Grabá una nota primero');
+        try {
+            const fd = new FormData();
+            fd.append('audio', recBlob, 'nota_magi.webm');
+            const res = await fetch(url, { method: 'POST', body: fd });
+            if (res.ok) showToast('✅', 'Audio enviado al puente');
+            else showToast('⚠️', 'El puente devolvió error');
+        } catch (e) {
+            showToast('⚠️', 'No se pudo conectar al puente');
+        }
+    }
+
+    // =========================================================================
+    // RELOJ OLED E INICIALIZACIÓN
+    // =========================================================================
+    function updateOledClock() {
+        const now = new Date();
+        document.getElementById('oledClock').textContent = now.toTimeString().slice(0, 5);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadState();
+
+        // Restaurar campos de ajustes
+        document.getElementById('brokerUrlInput').value = state.brokerUrl;
+        document.getElementById('topicPrefixInput').value = state.topicPrefix;
+        document.getElementById('bridgeUrlInput').value = state.bridgeUrl || '';
+        document.getElementById('dashProfileLabel').textContent = state.profile;
+        document.getElementById('profMine').classList.toggle('active', state.profile === 'Desde mi casa');
+        document.getElementById('profMagi').classList.toggle('active', state.profile === 'Casa de Magi');
+
+        // Restaurar contadores y UI
+        document.getElementById('sentHearts').textContent = state.sentHearts;
+        document.getElementById('rxHearts').textContent = state.rxHearts;
+        document.getElementById('dashHeartCount').textContent = `${state.sentHearts} env.`;
+        document.getElementById('volRange').value = state.volume;
+        document.getElementById('volSliderFill').style.width = `${state.volume}%`;
+        document.getElementById('volSliderVal').textContent = `${state.volume}%`;
+
+        updateTopicLabels();
+        renderArcSelector();
+        updateBrightnessUI(state.brightness);
+        renderMsgHistory();
+        renderDayPills();
+        renderAlarms();
+        renderMusicGrid();
+        renderPomodoro();
+        renderMqttLog();
+        updateOledClock();
+        setInterval(updateOledClock, 15000);
+
+        connectMqtt();
+    });
+</script>
+</body>
+</html>
