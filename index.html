@@ -10,6 +10,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lámpara Magi">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230E0E11'/%3E%3Ccircle cx='32' cy='28' r='13' fill='%23D8B4FE'/%3E%3Crect x='25' y='43' width='14' height='5' rx='2.5' fill='%23E9D5FF'/%3E%3Crect x='27' y='50' width='10' height='4' rx='2' fill='%23A855F7'/%3E%3C/svg%3E">
 
     <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
@@ -2616,6 +2618,13 @@
 
         connectMqtt();
     });
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
