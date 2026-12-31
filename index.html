@@ -12,12 +12,12 @@
     <meta name="apple-mobile-web-app-title" content="Lámpara Magi">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230E0E11'/%3E%3Ccircle cx='32' cy='28' r='13' fill='%23D8B4FE'/%3E%3Crect x='25' y='43' width='14' height='5' rx='2.5' fill='%23E9D5FF'/%3E%3Crect x='27' y='50' width='10' height='4' rx='2' fill='%23A855F7'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230E0E11'/%3E%3Ccircle cx='32' cy='29' r='13' fill='%23D8B4FE'/%3E%3Crect x='25' y='44' width='14' height='4.5' rx='2.25' fill='%23E9D5FF'/%3E%3Crect x='27' y='50.5' width='10' height='3.5' rx='1.75' fill='%23A855F7'/%3E%3C/svg%3E">
 
-    <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Google Font: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- MQTT.js over WebSockets -->
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
@@ -25,27 +25,28 @@
     <style>
         :root {
             --bg-obsidian: #0E0E11;
-            --bg-glass: rgba(22, 22, 28, 0.78);
-            --bg-glass-strong: rgba(20, 20, 26, 0.92);
-            --bg-pill: rgba(28, 28, 36, 0.85);
-            --border-hairline: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.14);
-            --lavender: #D8B4FE;
-            --lavender-hover: #E9D5FF;
-            --lavender-glow: rgba(216, 180, 254, 0.35);
-            --lavender-soft: rgba(216, 180, 254, 0.13);
-            --ink-dark: #111014;
+            --surface-1: #16161B;
+            --surface-2: #1D1D24;
+            --surface-glass: rgba(22, 22, 27, 0.80);
+            --surface-sheet: rgba(18, 18, 23, 0.96);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-strong: rgba(255, 255, 255, 0.13);
+            --lilac: #D8B4FE;
+            --lilac-bright: #E9D5FF;
+            --purple-deep: #A855F7;
+            --lilac-glow: rgba(216, 180, 254, 0.34);
+            --lilac-soft: rgba(216, 180, 254, 0.13);
+            --status-green: #22C55E;
+            --status-amber: #FBBF24;
+            --rose-soft: #FDA4AF;
             --text-primary: #F5F3FF;
-            --text-muted: #A1A1AA;
-            --text-dim: #71717A;
-            --green-ok: #4ADE80;
-            --amber-wait: #FBBF24;
-            --coral-err: #F87171;
+            --text-muted: #9CA3AF;
+            --text-dim: #6B7280;
+            --ink-dark: #111014;
             --radius-card: 24px;
             --radius-pill: 999px;
             --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-            --sawako-opacity: 0.52;
         }
 
         * {
@@ -71,58 +72,54 @@
             justify-content: center;
             align-items: center;
             background-image:
-                radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.18), transparent 45%),
-                radial-gradient(circle at 80% 80%, rgba(216, 180, 254, 0.12), transparent 45%);
+                radial-gradient(circle at 18% 18%, rgba(168, 85, 247, 0.18), transparent 46%),
+                radial-gradient(circle at 84% 82%, rgba(216, 180, 254, 0.12), transparent 44%);
         }
 
-        /* =========================================================
-           CONTENEDOR PRINCIPAL (STRICT 100dvh FLEX COLUMN)
-           ========================================================= */
         .app-shell {
             position: relative;
             width: 100%;
-            max-width: 440px;
+            max-width: 480px;
             height: 100dvh;
             max-height: 100dvh;
+            margin: 0 auto;
             background: var(--bg-obsidian);
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
+            box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--border-subtle);
         }
 
-        @media (min-width: 500px) {
+        @media (min-width: 520px) {
             .app-shell {
-                height: min(880px, 95dvh);
-                max-height: min(880px, 95dvh);
-                border-radius: 40px;
+                height: min(900px, 95dvh);
+                max-height: min(900px, 95dvh);
+                border-radius: 38px;
             }
         }
 
-        /* Aura lila ambiental */
         .ambient-aura {
             position: absolute;
-            width: 300px;
-            height: 300px;
+            width: 280px;
+            height: 280px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(216, 180, 254, 0.18) 0%, rgba(216, 180, 254, 0) 70%);
+            background: radial-gradient(circle, rgba(216, 180, 254, 0.16) 0%, rgba(216, 180, 254, 0) 70%);
             pointer-events: none;
             z-index: 0;
-            transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1), left 0.45s ease;
         }
 
-        /* Toast flotante */
+        /* Toast Banner */
         .toast {
             position: absolute;
             top: calc(12px + env(safe-area-inset-top));
             left: 50%;
-            transform: translate(-50%, -22px);
-            z-index: 120;
-            background: rgba(22, 22, 28, 0.95);
+            transform: translate(-50%, -26px);
+            z-index: 150;
+            background: rgba(22, 22, 27, 0.96);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(216, 180, 254, 0.42);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(216, 180, 254, 0.16);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(216, 180, 254, 0.18);
             color: var(--text-primary);
             padding: 9px 16px;
             border-radius: var(--radius-pill);
@@ -133,7 +130,7 @@
             gap: 8px;
             opacity: 0;
             pointer-events: none;
-            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
             max-width: 92%;
             white-space: nowrap;
         }
@@ -143,7 +140,7 @@
             transform: translate(-50%, 0);
         }
 
-        /* Área de pestañas */
+        /* Main Tabs Container */
         .tabs-wrapper {
             position: relative;
             flex: 1;
@@ -160,7 +157,7 @@
             min-height: 0;
             flex-direction: column;
             overflow: hidden;
-            animation: tabFade 0.24s ease;
+            animation: tabFade 0.22s ease;
         }
 
         .tab-view.active {
@@ -168,11 +165,11 @@
         }
 
         @keyframes tabFade {
-            from { opacity: 0; transform: translateY(6px); }
+            from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Header común */
+        /* Headers */
         .top-header {
             flex-shrink: 0;
             display: flex;
@@ -211,48 +208,47 @@
             gap: 6px;
             padding: 6px 11px;
             border-radius: var(--radius-pill);
-            background: var(--bg-pill);
-            border: 1px solid var(--border-hairline);
+            background: var(--surface-2);
+            border: 1px solid var(--border-subtle);
             font-size: 11px;
             font-weight: 700;
-            color: var(--amber-wait);
+            color: var(--status-amber);
             white-space: nowrap;
-            transition: all 0.25s ease;
         }
 
         .mqtt-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            background: var(--amber-wait);
+            background: var(--status-amber);
             flex-shrink: 0;
         }
 
         .mqtt-pill.online {
-            color: var(--green-ok);
-            border-color: rgba(74, 222, 128, 0.35);
+            color: var(--status-green);
+            border-color: rgba(34, 197, 94, 0.34);
         }
 
         .mqtt-pill.online .mqtt-dot {
-            background: var(--green-ok);
-            box-shadow: 0 0 8px var(--green-ok);
+            background: var(--status-green);
+            box-shadow: 0 0 8px var(--status-green);
         }
 
         .mqtt-pill.error {
-            color: var(--coral-err);
-            border-color: rgba(248, 113, 113, 0.35);
+            color: var(--rose-soft);
+            border-color: rgba(253, 164, 175, 0.34);
         }
 
         .mqtt-pill.error .mqtt-dot {
-            background: var(--coral-err);
+            background: var(--rose-soft);
         }
 
         .icon-btn {
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            background: var(--bg-pill);
-            border: 1px solid var(--border-hairline);
+            background: var(--surface-2);
+            border: 1px solid var(--border-subtle);
             color: var(--text-primary);
             display: inline-flex;
             align-items: center;
@@ -266,9 +262,9 @@
             transform: scale(0.92);
         }
 
-        /* =========================================================
-           TAB 1: MODOS (SAWAKO + ARCO CURVO + CTA SIN SUPERPOSICIÓN)
-           ========================================================= */
+        /* =====================================================
+           TAB 1: MODOS (SAWAKO + LEFT PREVIEW + CURVED WHEEL)
+           ===================================================== */
         .modes-workspace {
             position: relative;
             flex: 1;
@@ -280,23 +276,21 @@
             -webkit-user-select: none;
         }
 
-        /* Capa de fondo de Sawako (izquierda) */
         .sawako-stage {
             position: absolute;
             left: 0;
             top: 0;
-            width: 72%;
+            width: 74%;
             height: 100%;
             pointer-events: none;
             overflow: hidden;
             z-index: 1;
-            /* Máscara multi-borde para fundir hacia derecha, arriba y abajo */
             -webkit-mask-image:
-                linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 96%),
+                linear-gradient(to right, rgba(0,0,0,1) 32%, rgba(0,0,0,0) 96%),
                 linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 82%, rgba(0,0,0,0) 100%);
             -webkit-mask-composite: source-in;
             mask-image:
-                linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 96%),
+                linear-gradient(to right, rgba(0,0,0,1) 32%, rgba(0,0,0,0) 96%),
                 linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 82%, rgba(0,0,0,0) 100%);
             mask-composite: intersect;
         }
@@ -308,51 +302,80 @@
             height: 100%;
             object-fit: cover;
             opacity: 0;
-            transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: opacity, transform;
-        }
-
-        /* Estilo por defecto: Tinta luminosa (invertida para negro obsidiana) */
-        .style-invertida .sawako-layer {
-            filter: grayscale(1) brightness(1.03) contrast(1.2) invert(1);
+            filter: invert(1) contrast(1.15) brightness(0.92);
             mix-blend-mode: screen;
-        }
-
-        .style-invertida .sawako-layer[data-mode="voz"] {
-            filter: grayscale(1) brightness(1.12) contrast(1.42) invert(1);
-        }
-
-        /* Estilo opcional: Original difuminada */
-        .style-original .sawako-layer {
-            filter: grayscale(1) contrast(1.05) blur(0.4px);
-            mix-blend-mode: normal;
+            transition: opacity 0.4s ease;
+            will-change: opacity;
         }
 
         .sawako-layer.active {
-            opacity: var(--sawako-opacity);
+            opacity: 0.42;
         }
 
-        .style-original .sawako-layer.active {
-            opacity: calc(var(--sawako-opacity) * 0.54);
-        }
-
-        /* Indicador discreto de modo actual (izquierda abajo del workspace) */
-        .mode-meta-caption {
+        /* Left Contextual Mini Preview Card */
+        .left-preview-wrap {
             position: absolute;
-            left: 20px;
+            left: 18px;
             bottom: 12px;
             z-index: 4;
             pointer-events: none;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 8px;
+            max-width: 56%;
+        }
+
+        .mode-preview-card {
+            background: rgba(22, 22, 27, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(216, 180, 254, 0.24);
+            border-radius: 18px;
+            padding: 10px 13px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .mode-preview-card.hidden {
+            opacity: 0;
+            transform: translateY(6px);
+            display: none;
+        }
+
+        .preview-eyebrow {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--lilac);
+            margin-bottom: 2px;
+        }
+
+        .preview-main {
+            font-size: 15px;
+            font-weight: 800;
+            color: #FFFFFF;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .preview-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            margin-top: 2px;
+        }
+
+        .mode-meta-row {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
         .mode-counter {
             font-size: 12px;
             font-weight: 700;
-            color: var(--lavender);
-            letter-spacing: 0.02em;
+            color: var(--lilac);
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
 
@@ -361,27 +384,26 @@
             color: var(--text-muted);
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            transition: opacity 0.45s ease;
+            gap: 4px;
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+            transition: opacity 0.4s ease;
         }
 
         .swipe-hint.hidden {
             opacity: 0;
         }
 
-        /* SVG del arco vertical curvo */
+        /* Curved SVG Arc & Items */
         .arc-svg {
             position: absolute;
             top: 0;
             right: 0;
-            width: 110px;
+            width: 112px;
             height: 100%;
             pointer-events: none;
             z-index: 2;
         }
 
-        /* Lista posicionada sobre el arco */
         .arc-items {
             position: absolute;
             inset: 0;
@@ -396,7 +418,7 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 12px;
+            gap: 11px;
             background: transparent;
             border: none;
             color: inherit;
@@ -413,24 +435,24 @@
             font-weight: 500;
             color: var(--text-dim);
             white-space: nowrap;
-            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
-            transition: color 0.18s ease, font-weight 0.18s ease, font-size 0.18s ease;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+            transition: color 0.18s ease, font-size 0.18s ease;
         }
 
         .arc-icon-wrap {
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: rgba(24, 24, 32, 0.86);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #A1A1AA;
+            background: rgba(29, 29, 36, 0.88);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease, width 0.2s ease, height 0.2s ease;
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .arc-item.is-active .arc-label {
@@ -443,16 +465,16 @@
             width: 52px;
             height: 52px;
             border-radius: 17px;
-            background: var(--lavender);
-            border-color: var(--lavender-hover);
+            background: var(--lilac);
+            border-color: var(--lilac-bright);
             color: var(--ink-dark);
-            box-shadow: 0 0 26px var(--lavender-glow), 0 8px 20px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 0 26px var(--lilac-glow), 0 8px 20px rgba(0, 0, 0, 0.55);
         }
 
-        /* Footer dedicado para el CTA lila (CLARA SEPARACIÓN ARRIBA DEL DOCK) */
+        /* CTA Pill Footer (cleanly above dock — ZERO overlap) */
         .cta-footer {
             flex-shrink: 0;
-            padding: 8px 20px 16px 20px;
+            padding: 8px 20px 14px 20px;
             z-index: 5;
         }
 
@@ -461,7 +483,7 @@
             height: 52px;
             border: none;
             border-radius: var(--radius-pill);
-            background: var(--lavender);
+            background: var(--lilac);
             color: var(--ink-dark);
             font-family: var(--font-sans);
             font-size: 15.5px;
@@ -470,34 +492,38 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
+            gap: 8px;
             cursor: pointer;
-            box-shadow: 0 8px 24px rgba(216, 180, 254, 0.26);
-            transition: transform 0.14s ease, background 0.2s ease;
+            box-shadow: 0 8px 24px rgba(216, 180, 254, 0.25);
+            transition: transform 0.14s ease, background 0.18s ease;
         }
 
         .cta-pill:active {
             transform: scale(0.97);
-            background: var(--lavender-hover);
+            background: var(--lilac-bright);
         }
 
         .cta-pill.secondary {
-            background: rgba(30, 30, 38, 0.9);
+            background: var(--surface-2);
             color: var(--text-primary);
-            border: 1px solid var(--border-hairline);
+            border: 1px solid var(--border-subtle);
             box-shadow: none;
+        }
+
+        .cta-pill.rose {
+            background: linear-gradient(135deg, #FDA4AF, #D8B4FE);
+            color: #1A0E17;
+            box-shadow: 0 8px 24px rgba(253, 164, 175, 0.26);
         }
 
         .cta-pill.danger {
-            background: rgba(248, 113, 113, 0.14);
-            color: var(--coral-err);
-            border: 1px solid rgba(248, 113, 113, 0.32);
+            background: rgba(253, 164, 175, 0.14);
+            color: var(--rose-soft);
+            border: 1px solid rgba(253, 164, 175, 0.30);
             box-shadow: none;
         }
 
-        /* =========================================================
-           BARRA DE NAVEGACIÓN INFERIOR (EN FLUJO NORMAL - CERO OVERLAP)
-           ========================================================= */
+        /* Floating Bottom Dock in normal flex flow */
         .dock-wrap {
             flex-shrink: 0;
             display: flex;
@@ -512,10 +538,10 @@
             gap: 6px;
             padding: 6px;
             border-radius: var(--radius-pill);
-            background: rgba(22, 22, 28, 0.92);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--border-hairline);
+            background: rgba(22, 22, 27, 0.94);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-subtle);
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
         }
 
@@ -534,18 +560,18 @@
             justify-content: center;
             gap: 6px;
             cursor: pointer;
-            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .dock-btn.active {
-            background: var(--lavender);
+            background: var(--lilac);
             color: var(--ink-dark);
-            box-shadow: 0 0 16px rgba(216, 180, 254, 0.32);
+            box-shadow: 0 0 16px rgba(216, 180, 254, 0.30);
         }
 
-        /* =========================================================
-           TAB 2: PANEL RÁPIDO (BENTO GLASS + SAWAKO MENU-RAPIDO)
-           ========================================================= */
+        /* =====================================================
+           TAB 2: PANEL RÁPIDO (BENTO GLASS + menu-rapido.jpg)
+           ===================================================== */
         .scroll-body {
             flex: 1;
             min-height: 0;
@@ -557,104 +583,50 @@
             scrollbar-width: none;
         }
 
-        .scroll-body::-webkit-scrollbar {
-            display: none;
-        }
+        .scroll-body::-webkit-scrollbar { display: none; }
 
-        .panel-bg-companion {
+        .panel-bg-art {
             position: absolute;
-            right: -12px;
+            right: -10px;
             bottom: 0;
             width: 68%;
-            height: 55%;
+            height: 52%;
             pointer-events: none;
             z-index: 0;
             overflow: hidden;
-            -webkit-mask-image: radial-gradient(circle at 75% 75%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 78%);
-            mask-image: radial-gradient(circle at 75% 75%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 78%);
+            -webkit-mask-image: radial-gradient(circle at 75% 75%, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 78%);
+            mask-image: radial-gradient(circle at 75% 75%, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 78%);
         }
 
-        .panel-bg-companion img {
+        .panel-bg-art img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: 84% 94%;
-            transform: scale(1.75);
-            opacity: 0.32;
-        }
-
-        .style-invertida .panel-bg-companion img {
-            filter: grayscale(1) brightness(1.06) contrast(1.25) invert(1);
+            object-position: 84% 92%;
+            transform: scale(1.6);
+            filter: invert(1) contrast(1.15) brightness(0.92);
             mix-blend-mode: screen;
+            opacity: 0.24;
         }
 
-        .style-original .panel-bg-companion img {
-            filter: grayscale(1) contrast(1.05) blur(0.4px);
-            opacity: 0.18;
-        }
-
-        /* Sawako acompañante visible en el header de Panel Rápido */
-        .panel-header-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: calc(14px + env(safe-area-inset-top)) 18px 6px 18px;
-            flex-shrink: 0;
-            position: relative;
-            z-index: 3;
-        }
-
-        .sawako-peeker {
-            width: 78px;
-            height: 78px;
-            border-radius: 22px;
-            overflow: hidden;
-            position: relative;
-            flex-shrink: 0;
-            background: rgba(216, 180, 254, 0.06);
-            border: 1px solid rgba(216, 180, 254, 0.18);
-            -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
-            mask-image: radial-gradient(circle at center, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
-        }
-
-        .sawako-peeker img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: 84% 94%;
-            transform: scale(1.75);
-        }
-
-        .style-invertida .sawako-peeker img {
-            filter: grayscale(1) brightness(1.08) contrast(1.25) invert(1);
-            mix-blend-mode: screen;
-        }
-
-        .style-original .sawako-peeker img {
-            filter: grayscale(1) contrast(1.05);
-        }
-
-        /* Glass Cards */
         .glass-card {
-            background: var(--bg-glass);
+            background: var(--surface-glass);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border-hairline);
+            border: 1px solid var(--border-subtle);
             border-radius: var(--radius-card);
             padding: 15px;
             margin-bottom: 12px;
-            transition: background 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
         }
 
-        .glass-card.lavender-active {
-            background: var(--lavender);
-            border-color: var(--lavender-hover);
+        .glass-card.lilac-active {
+            background: var(--lilac);
+            border-color: var(--lilac-bright);
             color: var(--ink-dark);
-            box-shadow: 0 10px 28px rgba(216, 180, 254, 0.22);
+            box-shadow: 0 10px 26px rgba(216, 180, 254, 0.20);
         }
 
-        .glass-card.lavender-active .muted {
+        .glass-card.lilac-active .muted {
             color: rgba(17, 16, 20, 0.72);
         }
 
@@ -688,7 +660,7 @@
             gap: 10px;
         }
 
-        /* Toggle capsule */
+        /* Toggle Switch */
         .toggle {
             position: relative;
             width: 46px;
@@ -697,11 +669,7 @@
             flex-shrink: 0;
         }
 
-        .toggle input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
+        .toggle input { opacity: 0; width: 0; height: 0; }
 
         .toggle-track {
             position: absolute;
@@ -724,35 +692,17 @@
             transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
         }
 
-        .toggle input:checked + .toggle-track {
-            background: var(--lavender);
-        }
+        .toggle input:checked + .toggle-track { background: var(--lilac); }
+        .toggle input:checked + .toggle-track::after { transform: translateX(20px); background: var(--ink-dark); }
 
-        .toggle input:checked + .toggle-track::after {
-            transform: translateX(20px);
-            background: var(--ink-dark);
-        }
-
-        .glass-card.lavender-active .toggle-track {
-            background: rgba(17, 16, 20, 0.22);
-        }
-
-        .glass-card.lavender-active .toggle input:checked + .toggle-track {
-            background: var(--ink-dark);
-        }
-
-        .glass-card.lavender-active .toggle input:checked + .toggle-track::after {
-            background: var(--lavender);
-        }
-
-        /* Thick Smart Home Capsule Slider */
+        /* Capsule Slider */
         .capsule-slider {
             position: relative;
             width: 100%;
-            height: 54px;
-            border-radius: 20px;
+            height: 52px;
+            border-radius: 19px;
             background: rgba(10, 10, 14, 0.65);
-            border: 1px solid var(--border-hairline);
+            border: 1px solid var(--border-subtle);
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -766,18 +716,18 @@
             left: 0;
             height: 100%;
             width: 40%;
-            background: var(--lavender);
-            border-radius: 18px;
+            background: var(--lilac);
+            border-radius: 17px;
             pointer-events: none;
             transition: width 0.06s linear;
         }
 
-        .glass-card.lavender-active .capsule-slider {
-            background: rgba(17, 16, 20, 0.16);
+        .glass-card.lilac-active .capsule-slider {
+            background: rgba(17, 16, 20, 0.15);
             border-color: rgba(17, 16, 20, 0.14);
         }
 
-        .glass-card.lavender-active .capsule-fill {
+        .glass-card.lilac-active .capsule-fill {
             background: var(--ink-dark);
         }
 
@@ -785,30 +735,21 @@
             position: relative;
             z-index: 2;
             width: 100%;
-            padding: 0 16px;
+            padding: 0 15px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             pointer-events: none;
         }
 
-        .capsule-label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .capsule-label, .capsule-val {
             font-size: 13.5px;
             font-weight: 700;
             color: #FFFFFF;
             text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
         }
 
-        .capsule-val {
-            font-size: 14px;
-            font-weight: 800;
-            color: #FFFFFF;
-            font-family: var(--font-mono);
-            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-        }
+        .capsule-val { font-family: var(--font-mono); }
 
         .capsule-slider input[type="range"] {
             position: absolute;
@@ -828,38 +769,42 @@
             gap: 7px;
         }
 
+        .h-scroll-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .h-scroll-row::-webkit-scrollbar { display: none; }
+
         .chip {
             padding: 8px 13px;
             border-radius: var(--radius-pill);
             background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border-hairline);
+            border: 1px solid var(--border-subtle);
             color: var(--text-primary);
             font-family: var(--font-sans);
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
+            white-space: nowrap;
             transition: all 0.16s ease;
         }
 
-        .chip:active {
-            transform: scale(0.95);
-        }
+        .chip:active { transform: scale(0.95); }
 
         .chip.active {
-            background: var(--lavender);
+            background: var(--lilac);
             color: var(--ink-dark);
-            border-color: var(--lavender-hover);
+            border-color: var(--lilac-bright);
         }
 
-        .glass-card.lavender-active .chip {
+        .glass-card.lilac-active .chip {
             background: rgba(17, 16, 20, 0.12);
             border-color: rgba(17, 16, 20, 0.16);
             color: var(--ink-dark);
-        }
-
-        .glass-card.lavender-active .chip.active {
-            background: var(--ink-dark);
-            color: var(--lavender);
         }
 
         /* Mini OLED 128x64 */
@@ -872,13 +817,13 @@
         }
 
         .oled-screen {
-            background: #020308;
-            border: 1px solid rgba(147, 197, 253, 0.24);
+            background: #02040A;
+            border: 1px solid rgba(147, 197, 253, 0.28);
             border-radius: 9px;
             padding: 8px 10px;
             font-family: var(--font-mono);
-            color: #93C5FD;
-            text-shadow: 0 0 7px rgba(147, 197, 253, 0.45);
+            color: #BAE6FD;
+            text-shadow: 0 0 7px rgba(186, 230, 253, 0.45);
             min-height: 78px;
             display: flex;
             flex-direction: column;
@@ -888,9 +833,8 @@
         .oled-top {
             display: flex;
             justify-content: space-between;
-            font-size: 9.5px;
-            opacity: 0.9;
-            border-bottom: 1px solid rgba(147, 197, 253, 0.18);
+            font-size: 10px;
+            border-bottom: 1px solid rgba(186, 230, 253, 0.2);
             padding-bottom: 3px;
             margin-bottom: 5px;
         }
@@ -904,7 +848,7 @@
 
         .oled-bar {
             height: 5px;
-            border: 1px solid rgba(147, 197, 253, 0.55);
+            border: 1px solid rgba(186, 230, 253, 0.55);
             border-radius: 2px;
             margin-top: 6px;
             padding: 1px;
@@ -912,18 +856,18 @@
 
         .oled-bar-fill {
             height: 100%;
-            background: #93C5FD;
+            background: #BAE6FD;
             width: 40%;
             transition: width 0.15s ease;
         }
 
         /* Inputs */
-        .input-field, .textarea-field {
+        .input-field, .textarea-field, .select-field {
             width: 100%;
-            background: rgba(10, 10, 14, 0.72);
-            border: 1px solid var(--border-hairline);
-            border-radius: 16px;
-            padding: 11px 14px;
+            background: rgba(10, 10, 14, 0.75);
+            border: 1px solid var(--border-subtle);
+            border-radius: 15px;
+            padding: 11px 13px;
             color: #FFFFFF;
             font-family: var(--font-sans);
             font-size: 13.5px;
@@ -931,8 +875,8 @@
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .input-field:focus, .textarea-field:focus {
-            border-color: var(--lavender);
+        .input-field:focus, .textarea-field:focus, .select-field:focus {
+            border-color: var(--lilac);
             box-shadow: 0 0 0 3px rgba(216, 180, 254, 0.14);
         }
 
@@ -941,48 +885,21 @@
             min-height: 76px;
         }
 
-        input[type="time"] {
-            color-scheme: dark;
-        }
+        input[type="time"] { color-scheme: dark; }
 
-        /* Días semana */
-        .day-pills {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 5px;
-        }
-
-        .day-pill {
-            height: 34px;
-            border-radius: 10px;
-            background: rgba(10, 10, 14, 0.7);
-            border: 1px solid var(--border-hairline);
-            color: var(--text-muted);
-            font-family: var(--font-sans);
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .day-pill.active {
-            background: var(--lavender);
-            color: var(--ink-dark);
-            border-color: var(--lavender-hover);
-        }
-
-        /* =========================================================
-           BOTTOM-SHEET DRAWER (PARA CADA MODO)
-           ========================================================= */
+        /* =====================================================
+           BOTTOM-SHEET DRAWER
+           ===================================================== */
         .sheet-backdrop {
             position: absolute;
             inset: 0;
-            background: rgba(5, 5, 8, 0.65);
+            background: rgba(5, 5, 8, 0.68);
             backdrop-filter: blur(5px);
             -webkit-backdrop-filter: blur(5px);
             z-index: 60;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.26s ease;
+            transition: opacity 0.24s ease;
         }
 
         .sheet-backdrop.open {
@@ -995,8 +912,8 @@
             left: 0;
             right: 0;
             bottom: 0;
-            max-height: 86dvh;
-            background: var(--bg-glass-strong);
+            max-height: 88dvh;
+            background: var(--surface-sheet);
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
             border-top: 1px solid var(--border-strong);
@@ -1005,14 +922,12 @@
             display: flex;
             flex-direction: column;
             transform: translateY(104%);
-            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-            box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.75);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.78);
             padding-bottom: calc(12px + env(safe-area-inset-bottom));
         }
 
-        .bottom-sheet.open {
-            transform: translateY(0);
-        }
+        .bottom-sheet.open { transform: translateY(0); }
 
         .sheet-handle {
             width: 42px;
@@ -1028,39 +943,27 @@
             align-items: center;
             justify-content: space-between;
             padding: 6px 20px 12px 20px;
-            border-bottom: 1px solid var(--border-hairline);
+            border-bottom: 1px solid var(--border-subtle);
             flex-shrink: 0;
         }
 
-        .sheet-title {
-            font-size: 18px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-        }
-
-        .sheet-topic {
-            font-size: 11px;
-            color: var(--lavender);
-            font-family: var(--font-mono);
-            margin-top: 2px;
-        }
+        .sheet-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+        .sheet-topic { font-size: 11px; color: var(--lilac); font-family: var(--font-mono); margin-top: 2px; }
 
         .sheet-body {
             flex: 1;
             overflow-y: auto;
-            padding: 16px 20px 14px 20px;
+            padding: 15px 20px 14px 20px;
             scrollbar-width: none;
         }
 
-        .sheet-body::-webkit-scrollbar {
-            display: none;
-        }
+        .sheet-body::-webkit-scrollbar { display: none; }
 
         /* Dial SVG */
         .dial-wrap {
             position: relative;
-            width: 188px;
-            height: 188px;
+            width: 180px;
+            height: 180px;
             margin: 0 auto 14px auto;
             display: flex;
             align-items: center;
@@ -1076,42 +979,158 @@
         }
 
         .dial-value {
-            font-size: 40px;
+            font-size: 38px;
             font-weight: 800;
             font-family: var(--font-mono);
             letter-spacing: -0.04em;
             line-height: 1;
         }
 
-        .dial-label {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 5px;
+        .dial-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+        /* SD Track Cards */
+        .track-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
         }
 
-        /* Heartbeat animation */
+        .track-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 18px;
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+            transition: all 0.18s ease;
+        }
+
+        .track-card.selected {
+            border-color: var(--lilac);
+            background: rgba(216, 180, 254, 0.10);
+            box-shadow: 0 0 18px rgba(216, 180, 254, 0.12);
+        }
+
+        .track-play-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 13px;
+            border: none;
+            background: var(--surface-2);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .track-card.selected .track-play-btn {
+            background: var(--lilac);
+            color: var(--ink-dark);
+        }
+
+        .track-info {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .track-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #FFFFFF;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-badge {
+            display: inline-block;
+            font-size: 10.5px;
+            font-family: var(--font-mono);
+            color: var(--lilac);
+            background: rgba(216, 180, 254, 0.10);
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-top: 3px;
+        }
+
+        .section-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin: 14px 0 8px 0;
+        }
+
+        .sfx-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .sfx-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            padding: 10px 12px;
+            border-radius: 16px;
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: var(--font-sans);
+            text-align: left;
+            transition: all 0.15s ease;
+        }
+
+        .sfx-btn:active { transform: scale(0.96); border-color: var(--lilac); }
+        .sfx-name { font-size: 13px; font-weight: 700; }
+        .sfx-file { font-size: 10.5px; font-family: var(--font-mono); color: var(--lilac); }
+
+        .hint-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 12px;
+            background: rgba(216, 180, 254, 0.08);
+            border: 1px solid rgba(216, 180, 254, 0.22);
+            font-size: 11px;
+            font-family: var(--font-mono);
+            color: var(--lilac-bright);
+            margin-bottom: 12px;
+            word-break: break-all;
+        }
+
+        /* Heartbeat Stage */
         .heart-stage {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px 10px;
+            padding: 16px 10px;
             position: relative;
         }
 
         .heart-ring {
             position: absolute;
-            width: 130px;
-            height: 130px;
+            width: 128px;
+            height: 128px;
             border-radius: 50%;
-            border: 2px solid var(--lavender);
+            border: 2px solid var(--rose-soft);
             opacity: 0;
             pointer-events: none;
         }
 
-        .heart-ring.pulse {
-            animation: ringExpand 1s ease-out;
-        }
+        .heart-ring.pulse { animation: ringExpand 0.95s ease-out; }
 
         @keyframes ringExpand {
             0% { transform: scale(0.7); opacity: 0.9; }
@@ -1121,15 +1140,13 @@
         .heart-svg {
             width: 96px;
             height: 96px;
-            color: var(--lavender);
-            filter: drop-shadow(0 0 22px rgba(216, 180, 254, 0.5));
+            color: var(--rose-soft);
+            filter: drop-shadow(0 0 24px rgba(253, 164, 175, 0.5));
             animation: lubDub 2s ease-in-out infinite;
         }
 
         .heart-svg.burst {
-            animation: lubDub 0.55s ease-in-out 2;
-            color: var(--coral-err);
-            filter: drop-shadow(0 0 30px rgba(248, 113, 113, 0.7));
+            animation: lubDub 0.5s ease-in-out 2;
         }
 
         @keyframes lubDub {
@@ -1141,7 +1158,25 @@
             100% { transform: scale(1); }
         }
 
-        /* Waveform grabadora */
+        /* Alarm Tone Cards */
+        .tone-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 13px;
+            border-radius: 16px;
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+        }
+
+        .tone-card.selected {
+            border-color: var(--lilac);
+            background: rgba(216, 180, 254, 0.12);
+        }
+
+        /* Waveform */
         .waveform {
             height: 44px;
             display: flex;
@@ -1155,9 +1190,8 @@
             width: 4px;
             height: 10px;
             border-radius: 4px;
-            background: var(--lavender);
+            background: var(--lilac);
             opacity: 0.35;
-            transition: height 0.18s ease, opacity 0.18s ease;
         }
 
         .waveform.recording .wave-bar {
@@ -1173,13 +1207,13 @@
             to { height: 38px; }
         }
 
-        /* Log MQTT & Diagnóstico */
+        /* MQTT Log */
         .mqtt-log {
             background: #08080C;
-            border: 1px solid var(--border-hairline);
+            border: 1px solid var(--border-subtle);
             border-radius: 16px;
             padding: 10px 12px;
-            max-height: 200px;
+            max-height: 220px;
             overflow-y: auto;
             font-family: var(--font-mono);
             font-size: 11px;
@@ -1197,44 +1231,9 @@
         }
 
         .log-entry:last-child { border-bottom: none; padding-bottom: 0; }
-        .log-tx { color: var(--lavender); }
-        .log-rx { color: var(--green-ok); }
-        .log-sim { color: var(--amber-wait); }
-
-        .diag-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 6px;
-            font-size: 11px;
-            font-family: var(--font-mono);
-        }
-
-        .diag-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 6px 9px;
-            border-radius: 10px;
-            background: rgba(10, 10, 14, 0.6);
-            border: 1px solid var(--border-hairline);
-        }
-
-        .list-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 11px 13px;
-            border-radius: 16px;
-            background: rgba(10, 10, 14, 0.62);
-            border: 1px solid var(--border-hairline);
-        }
-
-        .stack {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .log-tx { color: var(--lilac); }
+        .log-rx { color: var(--status-green); }
+        .log-sim { color: var(--status-amber); }
 
         .note-box {
             display: flex;
@@ -1248,25 +1247,31 @@
             line-height: 1.42;
             color: #E4DFF0;
         }
+
+        details summary {
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 8px 0;
+            list-style: none;
+        }
     </style>
 </head>
-<body class="style-invertida">
+<body>
 
 <div class="app-shell">
-    <!-- Aura lila ambiental -->
-    <div id="ambientAura" class="ambient-aura" style="top: 120px; left: -40px;"></div>
+    <div class="ambient-aura" style="top: 110px; left: -50px;"></div>
 
-    <!-- Toast flotante -->
+    <!-- Toast Banner -->
     <div id="toast" class="toast">
         <span id="toastIcon">✨</span>
         <span id="toastText">Listo</span>
     </div>
 
-    <!-- Contenido principal por pestañas -->
     <div class="tabs-wrapper">
-
         <!-- =====================================================
-             TAB 1: MODOS (ARC SELECTOR + SAWAKO + CTA)
+             TAB 1: MODOS (CURVED VERTICAL WHEEL + SAWAKO)
              ===================================================== -->
         <section id="tab-modos" class="tab-view active">
             <header class="top-header">
@@ -1275,75 +1280,77 @@
                     <p class="brand-subtitle">Elegí un modo para controlar la lámpara</p>
                 </div>
                 <div class="header-actions">
-                    <div id="mqttPillModos" class="mqtt-pill" title="Estado de conexión MQTT">
+                    <div id="mqttPillModos" class="mqtt-pill">
                         <span class="mqtt-dot"></span>
-                        <span id="mqttPillTextModos">Conectando</span>
+                        <span id="mqttPillTextModos">Conectando...</span>
                     </div>
-                    <button class="icon-btn" onclick="switchTab('ajustes'); haptic(15);" aria-label="Ajustes">
+                    <button class="icon-btn" onclick="switchTab('ajustes'); haptic(10);" aria-label="Ajustes">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     </button>
                 </div>
             </header>
 
-            <!-- Espacio flexible del medio: Sawako + Arco curvo táctil -->
             <div class="modes-workspace" id="modesWorkspace">
-                <!-- Capa de imágenes de Sawako -->
+                <!-- Sawako Kuronuma Background Stage -->
                 <div class="sawako-stage" id="sawakoStage"></div>
 
-                <!-- Micro-hint y contador -->
-                <div class="mode-meta-caption">
-                    <div class="mode-counter" id="modeCounter">1/7 · Brillo</div>
-                    <div class="swipe-hint" id="swipeHint">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>
-                        Deslizá para cambiar
+                <!-- Left Contextual Mini Preview + Counter -->
+                <div class="left-preview-wrap">
+                    <div id="modePreviewCard" class="mode-preview-card hidden">
+                        <div class="preview-eyebrow" id="previewEyebrow">Alarma</div>
+                        <div class="preview-main" id="previewMain">07:30 · Activa</div>
+                        <div class="preview-sub" id="previewSub">alarma1.wav</div>
+                    </div>
+                    <div class="mode-meta-row">
+                        <div class="mode-counter" id="modeCounter">1/7 · Brillo</div>
+                        <div class="swipe-hint" id="swipeHint">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>
+                            Deslizá para cambiar
+                        </div>
                     </div>
                 </div>
 
-                <!-- Arco SVG curvo en el borde derecho -->
-                <svg class="arc-svg" id="arcSvg" viewBox="0 0 110 400" preserveAspectRatio="none">
-                    <path id="arcPath" d="M 110 0 Q 22 200 110 400" fill="none" stroke="rgba(216,180,254,0.22)" stroke-width="1.5" />
+                <!-- Curved SVG Arc -->
+                <svg class="arc-svg" id="arcSvg" viewBox="0 0 112 400" preserveAspectRatio="none">
+                    <path d="M 112 0 Q 22 200 112 400" fill="none" stroke="rgba(216,180,254,0.22)" stroke-width="1.5" />
                     <rect id="arcTick" x="62" y="196" width="22" height="7" rx="3.5" fill="#D8B4FE" style="filter: drop-shadow(0 0 8px rgba(216,180,254,0.9));" />
                 </svg>
 
-                <!-- Ítems del arco -->
+                <!-- Items -->
                 <div class="arc-items" id="arcItems"></div>
             </div>
 
-            <!-- Botón lila principal en su propia fila (NUNCA se superpone con el dock) -->
+            <!-- Big Lilac CTA Button cleanly ABOVE Bottom Nav -->
             <div class="cta-footer">
-                <button id="arcCtaBtn" class="cta-pill" onclick="onCtaPressed()">
-                    Ajustar brillo
-                </button>
+                <button id="arcCtaBtn" class="cta-pill" onclick="onCtaPressed()">Abrir Brillo</button>
             </div>
         </section>
 
         <!-- =====================================================
-             TAB 2: PANEL RÁPIDO (BENTO GLASS + SAWAKO)
+             TAB 2: PANEL RÁPIDO
              ===================================================== -->
         <section id="tab-panel" class="tab-view" style="position:relative;">
-            <!-- Ilustración de fondo suave en el panel rápido -->
-            <div class="panel-bg-companion">
-                <img src="img/menu-rapido.jpg" alt="" onerror="this.style.display='none'; markImgStatus('menu-rapido', false)" onload="markImgStatus('menu-rapido', true)">
+            <div class="panel-bg-art">
+                <img src="img/menu-rapido.jpg" alt="" onerror="this.style.display='none'">
             </div>
 
-            <header class="panel-header-row">
+            <header class="top-header">
                 <div>
                     <h1 class="brand-title">Panel<br>Rápido</h1>
-                    <p class="brand-subtitle" id="panelSenderSub">Enviando como Álvaro</p>
+                    <p class="brand-subtitle">Control directo · Temp: <strong id="panelTempText" style="color:var(--lilac);">--°C</strong></p>
                 </div>
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div class="sawako-peeker" title="Sawako">
-                        <img src="img/menu-rapido.jpg" alt="Sawako" onerror="this.parentElement.style.display='none'">
-                    </div>
+                <div id="mqttPillPanel" class="mqtt-pill">
+                    <span class="mqtt-dot"></span>
+                    <span id="mqttPillTextPanel">Conectando...</span>
                 </div>
             </header>
 
             <div class="scroll-body">
-                <!-- Maestro: Luz ON/OFF + Mini OLED 128x64 en vivo -->
+                <!-- Live Mini OLED 128x64 Card -->
                 <div class="glass-card">
-                    <div class="row-between" style="margin-bottom: 10px;">
+                    <div class="row-between" style="margin-bottom:9px;">
                         <div>
-                            <div class="card-title">Lámpara OLED + Luz</div>
+                            <div class="card-title">Pantalla OLED + Luz</div>
                             <div class="muted" id="panelLightStatus">Encendida · 40%</div>
                         </div>
                         <label class="toggle">
@@ -1355,6 +1362,7 @@
                         <div class="oled-screen">
                             <div class="oled-top">
                                 <span>Magi</span>
+                                <span id="panelOledTemp">--°C</span>
                                 <span id="panelOledClock">--:--</span>
                             </div>
                             <div class="oled-body" id="panelOledBody">Brillo: 40% · Listo</div>
@@ -1363,15 +1371,12 @@
                     </div>
                 </div>
 
-                <!-- Slider grueso de Brillo -->
-                <div class="glass-card lavender-active">
-                    <div class="capsule-slider" style="margin-bottom: 10px;">
+                <!-- Big Brightness Slider Card -->
+                <div class="glass-card lilac-active">
+                    <div class="capsule-slider" style="margin-bottom:10px;">
                         <div class="capsule-fill" id="panelSliderFill"></div>
                         <div class="capsule-content">
-                            <span class="capsule-label">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-                                Brillo
-                            </span>
+                            <span class="capsule-label">Brillo</span>
                             <span class="capsule-val" id="panelSliderVal">40%</span>
                         </div>
                         <input type="range" id="panelBrightnessRange" min="0" max="100" value="40" oninput="onBrightnessInput(this.value)" onchange="onBrightnessRelease(this.value)">
@@ -1379,16 +1384,16 @@
                     <div class="chip-row">
                         <button class="chip" onclick="setBrightnessPreset(0)">0%</button>
                         <button class="chip" onclick="setBrightnessPreset(15)">15%</button>
-                        <button class="chip" onclick="setBrightnessPreset(50)">50%</button>
+                        <button class="chip" onclick="setBrightnessPreset(45)">45%</button>
                         <button class="chip" onclick="setBrightnessPreset(100)">100%</button>
                     </div>
                 </div>
 
-                <!-- Grid 2 columnas: 6 modos -->
+                <!-- 2-Col Quick Action Tiles -->
                 <div class="grid-2">
                     <div class="glass-card" style="cursor:pointer;" onclick="sendHeartbeat()">
-                        <div class="row-between" style="margin-bottom:10px;">
-                            <div style="width:36px;height:36px;border-radius:12px;background:var(--lavender-soft);color:var(--lavender);display:flex;align-items:center;justify-content:center;">
+                        <div class="row-between" style="margin-bottom:8px;">
+                            <div style="width:36px;height:36px;border-radius:12px;background:rgba(253,164,175,0.16);color:var(--rose-soft);display:flex;align-items:center;justify-content:center;">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             </div>
                             <span class="muted" id="panelHeartCount">0 env.</span>
@@ -1397,143 +1402,106 @@
                         <div class="muted">1 toque</div>
                     </div>
 
-                    <div class="glass-card" style="cursor:pointer;" onclick="openModeSheet('mensaje'); haptic(15);">
-                        <div class="row-between" style="margin-bottom:10px;">
-                            <div style="width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,0.08);color:#fff;display:flex;align-items:center;justify-content:center;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            </div>
-                        </div>
-                        <div class="card-title">Mensaje</div>
-                        <div class="muted" id="panelLastMsg">Escribir al OLED</div>
-                    </div>
-
                     <div class="glass-card">
-                        <div class="row-between" style="margin-bottom:10px;">
-                            <button class="icon-btn" style="width:34px;height:34px;" onclick="toggleMusicPlay(); haptic(15);" aria-label="Play/Pausa">
-                                <svg id="panelMusicPlayIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                            </button>
-                            <button class="icon-btn" style="width:34px;height:34px;" onclick="nextTrack(); haptic(15);" aria-label="Siguiente">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-                            </button>
-                        </div>
-                        <div class="card-title" style="cursor:pointer;" onclick="openModeSheet('musica')">Música</div>
-                        <div class="muted" id="panelMusicName">En pausa</div>
-                    </div>
-
-                    <div class="glass-card">
-                        <div class="row-between" style="margin-bottom:6px;">
-                            <span class="muted" id="panelPomoPhase">Focus</span>
+                        <div class="row-between" style="margin-bottom:8px;">
+                            <div style="font-size:19px;font-weight:800;font-family:var(--font-mono);cursor:pointer;" onclick="openModeSheet('alarma'); haptic(10);" id="panelAlarmTime">07:30</div>
                             <label class="toggle" style="width:40px;height:22px;">
-                                <input type="checkbox" id="panelPomoToggle" onchange="togglePomodoro()">
+                                <input type="checkbox" id="panelAlarmToggle" onchange="toggleAlarmEnabled(this.checked)">
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
-                        <div style="font-size:21px;font-weight:800;font-family:var(--font-mono);cursor:pointer;" onclick="openModeSheet('pomodoro')" id="panelPomoTime">30:00</div>
+                        <div class="card-title">Alarma</div>
+                        <div class="muted" id="panelAlarmSub">alarma1.wav</div>
+                    </div>
+
+                    <div class="glass-card" style="cursor:pointer;" onclick="openModeSheet('pomodoro'); haptic(10);">
+                        <div class="row-between" style="margin-bottom:6px;">
+                            <span class="muted" id="panelPomoPhase">Foco</span>
+                            <span style="font-size:11px;color:var(--lilac);font-family:var(--font-mono);" id="panelPomoRatio">30/5</span>
+                        </div>
+                        <div style="font-size:21px;font-weight:800;font-family:var(--font-mono);" id="panelPomoTime">30:00</div>
                         <div class="muted">Pomodoro</div>
                     </div>
 
                     <div class="glass-card">
                         <div class="row-between" style="margin-bottom:8px;">
-                            <div style="font-size:19px;font-weight:800;font-family:var(--font-mono);cursor:pointer;" onclick="openModeSheet('alarma')" id="panelAlarmTime">07:30</div>
-                            <label class="toggle" style="width:40px;height:22px;">
-                                <input type="checkbox" id="panelAlarmToggle" onchange="toggleFirstAlarm(this.checked)">
-                                <span class="toggle-track"></span>
-                            </label>
+                            <button class="icon-btn" style="width:34px;height:34px;background:var(--lilac);color:var(--ink-dark);border:none;" onclick="playSelectedTrack(); haptic(10);" aria-label="Play">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                            </button>
+                            <button class="icon-btn" style="width:34px;height:34px;" onclick="stopAudio(); haptic(10);" aria-label="Stop">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                            </button>
                         </div>
-                        <div class="card-title">Alarma</div>
-                        <div class="muted" id="panelAlarmSub">Desactivada</div>
+                        <div class="card-title" style="cursor:pointer;" onclick="openModeSheet('musica'); haptic(10);">Música</div>
+                        <div class="muted" id="panelMusicName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Tema 1</div>
                     </div>
+                </div>
 
-                    <div class="glass-card" style="cursor:pointer;" onclick="openModeSheet('voz'); haptic(15);">
-                        <div class="row-between" style="margin-bottom:10px;">
-                            <div style="width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,0.08);color:#fff;display:flex;align-items:center;justify-content:center;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
-                            </div>
-                        </div>
-                        <div class="card-title">Voz</div>
-                        <div class="muted">Grabar nota</div>
+                <!-- Quick Horizontal SD Songs Row -->
+                <div class="glass-card">
+                    <div class="row-between" style="margin-bottom:8px;">
+                        <span class="card-title">Canciones en SD</span>
+                        <button class="chip" style="padding:4px 10px;font-size:11px;" onclick="stopAudio()">Stop</button>
                     </div>
+                    <div class="h-scroll-row" id="panelSdRow"></div>
                 </div>
             </div>
         </section>
 
         <!-- =====================================================
-             TAB 3: AJUSTES & REGISTRO MQTT
+             TAB 3: AJUSTES & REGISTRO
              ===================================================== -->
         <section id="tab-ajustes" class="tab-view">
             <header class="top-header">
                 <div>
                     <h1 class="brand-title">Ajustes</h1>
-                    <p class="brand-subtitle">Red, Sawako, vibración y logs</p>
+                    <p class="brand-subtitle">MQTT, audio en SD y registro en vivo</p>
                 </div>
                 <div id="mqttPillAjustes" class="mqtt-pill">
                     <span class="mqtt-dot"></span>
-                    <span id="mqttPillTextAjustes">Conectando</span>
+                    <span id="mqttPillTextAjustes">Conectando...</span>
                 </div>
             </header>
 
             <div class="scroll-body">
-                <!-- Perfil / Remitente -->
+                <!-- Broker Settings -->
                 <div class="glass-card">
-                    <div class="card-title" style="margin-bottom:10px;">¿Quién envía?</div>
-                    <div class="chip-row">
-                        <button class="chip active" id="senderAlvaro" onclick="setSender('Álvaro')">Álvaro</button>
-                        <button class="chip" id="senderMagi" onclick="setSender('Magi')">Magi</button>
-                    </div>
-                </div>
-
-                <!-- Ilustraciones Sawako -->
-                <div class="glass-card">
-                    <div class="card-title" style="margin-bottom:10px;">Ilustraciones Sawako</div>
-                    <div class="chip-row" style="margin-bottom:12px;">
-                        <button class="chip active" id="styleInvertidaBtn" onclick="setSawakoStyle('invertida')">Tinta luminosa</button>
-                        <button class="chip" id="styleOriginalBtn" onclick="setSawakoStyle('original')">Original difuminada</button>
-                    </div>
-                    <div class="capsule-slider" style="height:46px;margin-bottom:12px;">
-                        <div class="capsule-fill" id="opacityFill" style="width:52%;"></div>
-                        <div class="capsule-content">
-                            <span class="capsule-label">Opacidad</span>
-                            <span class="capsule-val" id="opacityVal">52%</span>
-                        </div>
-                        <input type="range" id="opacityRange" min="15" max="85" value="52" oninput="setSawakoOpacity(this.value)">
-                    </div>
-                    <div class="muted" style="margin-bottom:6px;">Estado de archivos en <code>img/</code></div>
-                    <div class="diag-grid" id="imgDiagGrid"></div>
-                </div>
-
-                <!-- Vibración háptica -->
-                <div class="glass-card">
-                    <div class="row-between" style="margin-bottom:8px;">
-                        <div>
-                            <div class="card-title">Vibración háptica</div>
-                            <div class="muted">Feedback al deslizar y tocar</div>
-                        </div>
-                        <label class="toggle">
-                            <input type="checkbox" id="hapticToggle" checked onchange="setVibration(this.checked)">
-                            <span class="toggle-track"></span>
-                        </label>
-                    </div>
-                    <button class="cta-pill secondary" style="height:42px;font-size:13px;margin-bottom:8px;" onclick="testHaptic()">Probar vibración</button>
-                    <div class="muted" style="font-size:11px;">Nota: Safari en iPhone no soporta <code>navigator.vibrate</code>.</div>
-                </div>
-
-                <!-- Conexión MQTT -->
-                <div class="glass-card">
-                    <div class="card-title" style="margin-bottom:10px;">Broker MQTT (WebSockets)</div>
-                    <div class="muted" style="margin-bottom:4px;">URL del Broker</div>
-                    <input type="text" id="brokerUrlInput" class="input-field" style="margin-bottom:8px;" value="wss://broker.hivemq.com:8884/mqtt">
+                    <div class="card-title" style="margin-bottom:10px;">Conexión MQTT (WebSockets)</div>
+                    <div class="muted" style="margin-bottom:4px;">Broker URL</div>
+                    <input type="text" id="brokerUrlInput" class="input-field" style="margin-bottom:9px;">
                     <div class="muted" style="margin-bottom:4px;">Prefijo de tópicos</div>
-                    <input type="text" id="topicPrefixInput" class="input-field" style="margin-bottom:10px;" value="magi/lampara">
-                    <div class="muted" style="margin-bottom:4px;">URL puente de voz (opcional)</div>
-                    <input type="url" id="voiceBridgeInput" class="input-field" style="margin-bottom:12px;" placeholder="https://tu-servidor.ejemplo/upload">
-                    <button class="cta-pill" style="height:46px;font-size:14px;" onclick="saveNetworkSettings()">Guardar y reconectar</button>
+                    <input type="text" id="topicPrefixInput" class="input-field" style="margin-bottom:11px;">
+                    <button class="cta-pill" style="height:44px;font-size:14px;" onclick="saveBrokerSettings()">Guardar y reconectar</button>
                 </div>
 
-                <!-- Registro MQTT -->
+                <!-- SD Audio MQTT Config -->
+                <div class="glass-card">
+                    <div class="card-title" style="margin-bottom:8px;">Configuración de Audio SD (MQTT)</div>
+                    <div class="muted" style="margin-bottom:4px;">Tópico destino para reproducir .wav</div>
+                    <select id="audioTopicMode" class="select-field" style="margin-bottom:9px;" onchange="onAudioCfgChange()">
+                        <option value="comando">magi/lampara/comando (estándar)</option>
+                        <option value="musica">magi/lampara/musica</option>
+                        <option value="custom">Personalizado...</option>
+                    </select>
+                    <input type="text" id="audioCustomTopic" class="input-field" style="margin-bottom:9px;display:none;" placeholder="magi/lampara/audio" oninput="onAudioCfgChange()">
+
+                    <div class="muted" style="margin-bottom:4px;">Formato del payload</div>
+                    <select id="audioPayloadFmt" class="select-field" style="margin-bottom:10px;" onchange="onAudioCfgChange()">
+                        <option value="base">Sin extensión (ej: tema1, alarma1)</option>
+                        <option value="ext">Con extensión .wav (ej: tema1.wav)</option>
+                        <option value="wav_prefix">Con prefijo wav: (ej: wav:tema1)</option>
+                        <option value="play_prefix">Con prefijo play: (ej: play:tema1)</option>
+                    </select>
+
+                    <div class="hint-pill" id="audioPreviewHint" style="width:100%;margin-bottom:10px;"></div>
+                    <button class="cta-pill secondary" style="height:42px;font-size:13px;" onclick="resetTrackNames()">Restablecer nombres de canciones</button>
+                </div>
+
+                <!-- Live MQTT Activity Log -->
                 <div class="glass-card">
                     <div class="row-between" style="margin-bottom:8px;">
-                        <span class="card-title">Registro MQTT</span>
-                        <button class="chip" style="padding:5px 10px;font-size:11px;" onclick="clearMqttLog()">Limpiar</button>
+                        <span class="card-title">Registro MQTT (últimos 30)</span>
+                        <button class="chip" style="padding:4px 10px;font-size:11px;" onclick="clearMqttLog()">Limpiar</button>
                     </div>
                     <div class="mqtt-log" id="mqttLogBox"></div>
                 </div>
@@ -1541,19 +1509,19 @@
         </section>
     </div>
 
-    <!-- Barra de navegación inferior (en flujo normal: CERO overlap) -->
+    <!-- Bottom Navigation Dock (cleanly separated from CTA) -->
     <div class="dock-wrap">
         <nav class="dock" aria-label="Navegación principal">
-            <button class="dock-btn active" id="dock-modos" onclick="switchTab('modos'); haptic(15);">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 4a12 12 0 0 0 0 16"/><circle cx="11" cy="12" r="2.5"/></svg>
+            <button class="dock-btn active" id="dock-modos" onclick="switchTab('modos'); haptic(10);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 4a12 12 0 0 0 0 16"/><circle cx="11" cy="12" r="2.5"/></svg>
                 <span>Modos</span>
             </button>
-            <button class="dock-btn" id="dock-panel" onclick="switchTab('panel'); haptic(15);">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/></svg>
-                <span>Panel</span>
+            <button class="dock-btn" id="dock-panel" onclick="switchTab('panel'); haptic(10);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/></svg>
+                <span>Panel Rápido</span>
             </button>
-            <button class="dock-btn" id="dock-ajustes" onclick="switchTab('ajustes'); haptic(15);">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <button class="dock-btn" id="dock-ajustes" onclick="switchTab('ajustes'); haptic(10);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
                 <span>Ajustes</span>
             </button>
         </nav>
@@ -1568,7 +1536,7 @@
                 <div class="sheet-title" id="sheetTitle">Modo</div>
                 <div class="sheet-topic" id="sheetTopic">magi/lampara/led</div>
             </div>
-            <button class="icon-btn" onclick="closeSheet(); haptic(12);" aria-label="Cerrar">
+            <button class="icon-btn" onclick="closeSheet(); haptic(10);" aria-label="Cerrar">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
         </div>
@@ -1578,121 +1546,109 @@
 
 <script>
     // =========================================================================
-    // CONFIGURACIÓN DE MODOS Y LAS 8 ILUSTRACIONES SAWAKO
+    // CONFIG & DATA
     // =========================================================================
     const MODES = [
         {
-            id: 'brillo', label: 'Brillo', cta: 'Ajustar brillo', topic: 'led',
-            img: 'img/brillo.jpg', pos: '56% 78%', scale: 1.08,
+            id: 'brillo', label: 'Brillo', cta: 'Abrir Brillo', img: 'img/brillo.jpg', pos: '55% 78%',
             icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
         },
         {
-            id: 'latido', label: 'Latido', cta: 'Enviar latido', topic: 'comando',
-            img: 'img/latido.jpg', pos: '50% 24%', scale: 1.05,
+            id: 'latido', label: 'Latido', cta: 'Abrir Latido', img: 'img/latido.jpg', pos: '50% 24%',
             icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
         },
         {
-            id: 'mensaje', label: 'Mensaje', cta: 'Escribir mensaje', topic: 'texto',
-            img: 'img/mensaje.jpg', pos: '86% 36%', scale: 1.12,
+            id: 'mensaje', label: 'Mensaje', cta: 'Abrir Mensaje', img: 'img/mensaje.jpg', pos: '86% 36%',
             icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
         },
         {
-            id: 'musica', label: 'Música', cta: 'Abrir música', topic: 'musica',
-            img: 'img/musica.jpg', pos: '78% 72%', scale: 1.55,
+            id: 'musica', label: 'Música', cta: 'Abrir Música', img: 'img/musica.jpg', pos: '76% 74%',
             icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
         },
         {
-            id: 'pomodoro', label: 'Pomodoro', cta: 'Abrir pomodoro', topic: 'pomodoro',
-            img: 'img/pomodoro.jpg', pos: '50% 48%', scale: 1.04,
+            id: 'pomodoro', label: 'Pomodoro', cta: 'Abrir Pomodoro', img: 'img/pomodoro.jpg', pos: '50% 46%',
             icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
         },
         {
-            id: 'alarma', label: 'Alarma', cta: 'Configurar alarma', topic: 'alarma',
-            img: 'img/alarma.jpg', pos: '50% 40%', scale: 1.02,
+            id: 'alarma', label: 'Alarma', cta: 'Abrir Alarma', img: 'img/alarma.jpg', pos: '50% 40%',
             icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg>'
         },
         {
-            id: 'voz', label: 'Voz', cta: 'Grabar mensaje', topic: 'voz',
-            img: 'img/voz.jpg', pos: '74% 30%', scale: 1.12,
+            id: 'voz', label: 'Voz', cta: 'Abrir Voz', img: 'img/voz.jpg', pos: '74% 30%',
             icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>'
         }
     ];
 
-    const DAY_LABELS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-    const STORAGE_KEY = 'lampara_magi_pwa_v3';
+    const DEFAULT_TRACKS = [
+        { base: 'tema1', file: 'tema1.wav', title: 'Tema 1' },
+        { base: 'tema2', file: 'tema2.wav', title: 'Tema 2' },
+        { base: 'tema3', file: 'tema3.wav', title: 'Tema 3' },
+        { base: 'tema4', file: 'tema4.wav', title: 'Tema 4' },
+        { base: 'tema5', file: 'tema5.wav', title: 'Tema 5' }
+    ];
+
+    const SD_SFX = [
+        { base: 'mensaje',  file: 'mensaje.wav',  label: 'Mensaje' },
+        { base: 'pomodoro', file: 'pomodoro.wav', label: 'Pomodoro' },
+        { base: 'latido',   file: 'latido.wav',   label: 'Latido' },
+        { base: 'alarma1',  file: 'alarma1.wav',  label: 'Alarma 1' },
+        { base: 'alarma2',  file: 'alarma2.wav',  label: 'Alarma 2' }
+    ];
+
+    const STORAGE_KEY = 'lampara_magi_pwa_v4';
 
     let state = {
         activeIndex: 0,
         brightness: 40,
         lastNonZero: 40,
+        tempC: null,
         sentHearts: 0,
-        lastMsg: 'Hola Magi',
-        msgHistory: ['Hola Magi', 'Pensando en vos', 'Buenas noches'],
-        tracks: [
-            { id: 'pista1', name: 'Pista 1 · Lo-Fi' },
-            { id: 'pista2', name: 'Pista 2 · Piano' },
-            { id: 'pista3', name: 'Pista 3 · Lluvia' },
-            { id: 'pista4', name: 'Pista 4 · Noche' },
-            { id: 'pista5', name: 'Pista 5 · Suave' }
-        ],
-        trackIdx: 0,
-        musicPlaying: false,
-        volume: 70,
-        alarms: [
-            { id: 1, time: '07:30', label: 'Despertar', days: [1, 2, 3, 4, 5], enabled: false }
-        ],
-        sender: 'Álvaro',
-        sawakoStyle: 'invertida',
-        sawakoOpacity: 52,
-        vibration: true,
+        lastTactoTs: null,
+        lastMsg: 'Te quiero',
+        tracks: DEFAULT_TRACKS.map(t => ({ ...t })),
+        selectedTrackIdx: 0,
+        isPlaying: false,
+        editingTrackIdx: null,
+        alarm: { time: '07:30', active: false, sound: 'alarma1' },
+        pomoFocus: 30,
+        pomoRest: 5,
         brokerUrl: 'wss://broker.hivemq.com:8884/mqtt',
         topicPrefix: 'magi/lampara',
-        voiceBridgeUrl: '',
+        audioTopicMode: 'comando', // 'comando' | 'musica' | 'custom'
+        audioCustomTopic: 'magi/lampara/musica',
+        audioPayloadFmt: 'base',   // 'base' | 'ext' | 'wav_prefix' | 'play_prefix'
         mqttLogs: [],
         swipeHintSeen: false
     };
 
-    const imgStatus = {};
     let currentSheetMode = null;
 
     function loadState() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) state = { ...state, ...JSON.parse(raw) };
-        } catch (_) {}
-    }
-
-    function saveState() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_) {}
-    }
-
-    // =========================================================================
-    // HAPTIC VIBRATION
-    // =========================================================================
-    function haptic(pattern = 12) {
-        try {
-            if (state.vibration && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-                navigator.vibrate(pattern);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                state = { ...state, ...parsed };
+                if (!Array.isArray(state.tracks) || state.tracks.length !== 5) {
+                    state.tracks = DEFAULT_TRACKS.map(t => ({ ...t }));
+                }
             }
         } catch (_) {}
     }
 
-    function setVibration(enabled) {
-        state.vibration = !!enabled;
-        saveState();
-        if (enabled) haptic(18);
+    function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
-    function testHaptic() {
-        haptic([25, 45, 35, 55, 25]);
-        showToast('📳', 'Vibración probada');
+    function haptic(ms = 10) {
+        try { navigator.vibrate?.(ms); } catch (_) {}
     }
 
-    // =========================================================================
-    // TOAST
-    // =========================================================================
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    // Toast Notification
     let toastTimer = null;
     function showToast(icon, text) {
         const el = document.getElementById('toast');
@@ -1700,11 +1656,90 @@
         document.getElementById('toastText').textContent = text;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
-    function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    // =========================================================================
+    // AUDIO MQTT HELPERS (DYNAMICALLY SYNCED WITH AJUSTES)
+    // =========================================================================
+    function getAudioTargetTopic() {
+        if (state.audioTopicMode === 'musica') return `${state.topicPrefix}/musica`;
+        if (state.audioTopicMode === 'custom' && state.audioCustomTopic.trim()) return state.audioCustomTopic.trim();
+        return `${state.topicPrefix}/comando`;
+    }
+
+    function formatAudioPayload(base) {
+        if (state.audioPayloadFmt === 'ext') return `${base}.wav`;
+        if (state.audioPayloadFmt === 'wav_prefix') return `wav:${base}`;
+        if (state.audioPayloadFmt === 'play_prefix') return `play:${base}`;
+        return base;
+    }
+
+    function playSdAudio(base, label = '') {
+        const topic = getAudioTargetTopic();
+        const payload = formatAudioPayload(base);
+        publishRaw(topic, payload);
+        haptic(10);
+        showToast('🎵', `Reproduciendo ${label || base + '.wav'}`);
+    }
+
+    function stopAudio() {
+        state.isPlaying = false;
+        publishRaw(getAudioTargetTopic(), 'stop');
+        saveState();
+        updateMusicPanelUI();
+        if (currentSheetMode === 'musica') renderSheetContent('musica');
+        haptic(10);
+        showToast('⏹️', 'Audio detenido');
+    }
+
+    function selectAndPlayTrack(idx) {
+        state.selectedTrackIdx = idx;
+        state.isPlaying = true;
+        const tr = state.tracks[idx];
+        playSdAudio(tr.base, tr.title);
+        saveState();
+        updateMusicPanelUI();
+        updateLeftPreview();
+        if (currentSheetMode === 'musica') renderSheetContent('musica');
+    }
+
+    function playSelectedTrack() {
+        selectAndPlayTrack(state.selectedTrackIdx);
+    }
+
+    function startEditTrack(idx) {
+        state.editingTrackIdx = idx;
+        haptic(10);
+        renderSheetContent('musica');
+        setTimeout(() => {
+            const inp = document.getElementById(`trackEditInput-${idx}`);
+            if (inp) { inp.focus(); inp.select(); }
+        }, 40);
+    }
+
+    function saveTrackTitle(idx) {
+        const inp = document.getElementById(`trackEditInput-${idx}`);
+        if (inp) {
+            const val = inp.value.trim();
+            if (val) state.tracks[idx].title = val;
+        }
+        state.editingTrackIdx = null;
+        saveState();
+        updateMusicPanelUI();
+        updateLeftPreview();
+        if (currentSheetMode === 'musica') renderSheetContent('musica');
+        haptic(10);
+        showToast('✏️', 'Nombre guardado');
+    }
+
+    function resetTrackNames() {
+        state.tracks = DEFAULT_TRACKS.map(t => ({ ...t }));
+        saveState();
+        updateMusicPanelUI();
+        updateLeftPreview();
+        haptic(10);
+        showToast('🔄', 'Nombres restablecidos');
     }
 
     // =========================================================================
@@ -1715,21 +1750,21 @@
 
     function setMqttStatus(mode, text) {
         mqttOnline = (mode === 'online');
-        ['Modos', 'Ajustes'].forEach(suffix => {
-            const pill = document.getElementById(`mqttPill${suffix}`);
-            const label = document.getElementById(`mqttPillText${suffix}`);
-            if (!pill || !label) return;
+        ['Modos', 'Panel', 'Ajustes'].forEach(suf => {
+            const pill = document.getElementById(`mqttPill${suf}`);
+            const lbl = document.getElementById(`mqttPillText${suf}`);
+            if (!pill || !lbl) return;
             pill.classList.remove('online', 'error');
             if (mode === 'online') pill.classList.add('online');
             if (mode === 'error') pill.classList.add('error');
-            label.textContent = text;
+            lbl.textContent = text;
         });
     }
 
     function addMqttLog(dir, topic, payload) {
         const ts = new Date().toTimeString().slice(0, 8);
         state.mqttLogs.unshift({ ts, dir, topic, payload });
-        if (state.mqttLogs.length > 40) state.mqttLogs.pop();
+        if (state.mqttLogs.length > 30) state.mqttLogs.pop();
         renderMqttLog();
     }
 
@@ -1753,18 +1788,17 @@
         state.mqttLogs = [];
         saveState();
         renderMqttLog();
+        haptic(10);
     }
 
     function connectMqtt() {
         if (typeof mqtt === 'undefined') {
-            setMqttStatus('error', 'Sin MQTT');
+            setMqttStatus('error', 'Sin red');
             return;
         }
-        if (mqttClient) {
-            try { mqttClient.end(true); } catch (_) {}
-        }
-        setMqttStatus('wait', 'Conectando');
-        const clientId = 'magi-app-' + Math.random().toString(16).slice(2, 10);
+        if (mqttClient) { try { mqttClient.end(true); } catch (_) {} }
+        setMqttStatus('wait', 'Conectando...');
+        const clientId = 'magi-pwa-' + Math.random().toString(16).slice(2, 10);
 
         try {
             mqttClient = mqtt.connect(state.brokerUrl, {
@@ -1776,115 +1810,111 @@
 
             mqttClient.on('connect', () => {
                 setMqttStatus('online', 'HiveMQ OK');
-                const tTacto = `${state.topicPrefix}/tacto`;
-                mqttClient.subscribe(tTacto);
-                addMqttLog('RX', tTacto, 'Suscripto');
+                const subs = [
+                    `${state.topicPrefix}/temp`,
+                    `${state.topicPrefix}/tacto`,
+                    `${state.topicPrefix}/alarma/estado`,
+                    `${state.topicPrefix}/led`
+                ];
+                subs.forEach(t => mqttClient.subscribe(t));
+                addMqttLog('RX', state.topicPrefix + '/*', 'Suscripto');
             });
 
             mqttClient.on('message', (topic, message) => {
                 const payload = message.toString();
                 addMqttLog('RX', topic, payload);
-                if (topic === `${state.topicPrefix}/tacto`) {
-                    haptic([40, 50, 40]);
-                    showToast('💜', '¡Magi tocó su lámpara!');
+
+                if (topic === `${state.topicPrefix}/temp`) {
+                    state.tempC = payload;
+                    updateTempUI();
+                    showToast('🌡️', `Temp: ${payload}°C`);
+                } else if (topic === `${state.topicPrefix}/tacto`) {
+                    state.lastTactoTs = new Date().toTimeString().slice(0, 5);
+                    haptic([35, 45, 35]);
+                    showToast('💗', '¡Magi tocó su lámpara!');
+                    if (currentSheetMode === 'latido') renderSheetContent('latido');
+                } else if (topic === `${state.topicPrefix}/led`) {
+                    const n = parseInt(payload, 10);
+                    if (!isNaN(n) && n >= 0 && n <= 100) updateBrightnessUI(n);
+                } else if (topic === `${state.topicPrefix}/alarma/estado`) {
+                    try {
+                        const data = JSON.parse(payload);
+                        if (data.hora) state.alarm.time = data.hora;
+                        if (typeof data.activa === 'boolean') state.alarm.active = data.activa;
+                        if (data.sonido) state.alarm.sound = data.sonido.replace('.wav', '');
+                        saveState();
+                        updateAlarmUI();
+                        updateLeftPreview();
+                    } catch (_) {}
                 }
             });
 
-            mqttClient.on('error', () => setMqttStatus('error', 'Sin conexión'));
-            mqttClient.on('offline', () => setMqttStatus('wait', 'Reconectando'));
+            mqttClient.on('error', () => setMqttStatus('error', 'Sin red'));
+            mqttClient.on('offline', () => setMqttStatus('wait', 'Conectando...'));
         } catch (_) {
-            setMqttStatus('error', 'Error');
+            setMqttStatus('error', 'Sin red');
+        }
+    }
+
+    function publishRaw(fullTopic, payload) {
+        const msg = String(payload);
+        if (mqttClient && mqttOnline) {
+            mqttClient.publish(fullTopic, msg);
+            addMqttLog('TX', fullTopic, msg);
+        } else {
+            addMqttLog('SIM', fullTopic, msg);
         }
     }
 
     function publishMqtt(subtopic, payload) {
-        const full = `${state.topicPrefix}/${subtopic}`;
-        const msg = String(payload);
-        if (mqttClient && mqttOnline) {
-            mqttClient.publish(full, msg);
-            addMqttLog('TX', full, msg);
-        } else {
-            addMqttLog('SIM', full, msg);
-        }
+        publishRaw(`${state.topicPrefix}/${subtopic}`, payload);
     }
 
-    function saveNetworkSettings() {
+    function saveBrokerSettings() {
         state.brokerUrl = document.getElementById('brokerUrlInput').value.trim() || 'wss://broker.hivemq.com:8884/mqtt';
         state.topicPrefix = (document.getElementById('topicPrefixInput').value.trim() || 'magi/lampara').replace(/\/+$/, '');
-        state.voiceBridgeUrl = document.getElementById('voiceBridgeInput').value.trim();
         saveState();
-        haptic([15, 30, 15]);
+        updateAudioSettingsUI();
         connectMqtt();
+        haptic(10);
         showToast('🔄', 'Guardado, reconectando...');
     }
 
+    function onAudioCfgChange() {
+        state.audioTopicMode = document.getElementById('audioTopicMode').value;
+        state.audioCustomTopic = document.getElementById('audioCustomTopic').value.trim();
+        state.audioPayloadFmt = document.getElementById('audioPayloadFmt').value;
+        saveState();
+        updateAudioSettingsUI();
+    }
+
+    function updateAudioSettingsUI() {
+        document.getElementById('audioTopicMode').value = state.audioTopicMode;
+        document.getElementById('audioCustomTopic').style.display = state.audioTopicMode === 'custom' ? 'block' : 'none';
+        document.getElementById('audioCustomTopic').value = state.audioCustomTopic;
+        document.getElementById('audioPayloadFmt').value = state.audioPayloadFmt;
+        const preview = `${getAudioTargetTopic()} → ${formatAudioPayload('tema1')}`;
+        document.getElementById('audioPreviewHint').textContent = `Ejemplo: ${preview}`;
+    }
+
     // =========================================================================
-    // SAWAKO IMAGES & DIAGNOSTICS
+    // SAWAKO BACKGROUND PRELOAD & LAYERS
     // =========================================================================
     function initSawakoLayers() {
         const stage = document.getElementById('sawakoStage');
-        stage.innerHTML = MODES.map((m, idx) =>
-            `<img src="${m.img}" alt="${m.label}" class="sawako-layer ${idx === state.activeIndex ? 'active' : ''}"
-                data-mode="${m.id}"
-                style="object-position:${m.pos}; transform:scale(${m.scale});"
-                onload="markImgStatus('${m.id}', true)"
-                onerror="markImgStatus('${m.id}', false); this.style.display='none';">`
+        stage.innerHTML = MODES.map((m, i) =>
+            `<img src="${m.img}" alt="${m.label}" class="sawako-layer ${i === state.activeIndex ? 'active' : ''}" data-mode="${m.id}" style="object-position:${m.pos};" onerror="this.style.display='none'">`
         ).join('');
 
         // Preload all 8 images
-        const preloadList = [...MODES.map(m => ({ id: m.id, src: m.img })), { id: 'menu-rapido', src: 'img/menu-rapido.jpg' }];
-        preloadList.forEach(item => {
-            imgStatus[item.id] = 'loading';
-            const pre = new Image();
-            pre.onload = () => markImgStatus(item.id, true);
-            pre.onerror = () => markImgStatus(item.id, false);
-            pre.src = item.src;
+        [...MODES.map(m => m.img), 'img/menu-rapido.jpg'].forEach(src => {
+            const img = new Image();
+            img.src = src;
         });
-        renderImgDiag();
-    }
-
-    function markImgStatus(id, ok) {
-        imgStatus[id] = ok ? 'OK' : 'No encontrada';
-        renderImgDiag();
-    }
-
-    function renderImgDiag() {
-        const grid = document.getElementById('imgDiagGrid');
-        if (!grid) return;
-        const keys = [...MODES.map(m => m.id), 'menu-rapido'];
-        grid.innerHTML = keys.map(k => {
-            const st = imgStatus[k] || '...';
-            const color = st === 'OK' ? 'var(--green-ok)' : (st === 'No encontrada' ? 'var(--coral-err)' : 'var(--text-muted)');
-            return `<div class="diag-item"><span>${k}</span><span style="color:${color};">${st}</span></div>`;
-        }).join('');
-    }
-
-    function applySawakoStyle() {
-        document.body.classList.remove('style-invertida', 'style-original');
-        document.body.classList.add(`style-${state.sawakoStyle}`);
-        document.documentElement.style.setProperty('--sawako-opacity', (state.sawakoOpacity / 100).toFixed(2));
-        document.getElementById('styleInvertidaBtn').classList.toggle('active', state.sawakoStyle === 'invertida');
-        document.getElementById('styleOriginalBtn').classList.toggle('active', state.sawakoStyle === 'original');
-        document.getElementById('opacityRange').value = state.sawakoOpacity;
-        document.getElementById('opacityFill').style.width = `${state.sawakoOpacity}%`;
-        document.getElementById('opacityVal').textContent = `${state.sawakoOpacity}%`;
-    }
-
-    function setSawakoStyle(style) {
-        state.sawakoStyle = style;
-        applySawakoStyle();
-        saveState();
-        haptic(15);
-    }
-
-    function setSawakoOpacity(val) {
-        state.sawakoOpacity = parseInt(val, 10);
-        applySawakoStyle();
-        saveState();
     }
 
     // =========================================================================
-    // CURVED ARC SELECTOR + POINTER SWIPE/DRAG PHYSICS
+    // CURVED WHEEL SELECTOR + SWIPE (~46px/step) + LEFT PREVIEW
     // =========================================================================
     let virtualIndex = 0;
     let isDragging = false;
@@ -1895,8 +1925,7 @@
     let snapAnimId = null;
 
     function buildArcItems() {
-        const container = document.getElementById('arcItems');
-        container.innerHTML = MODES.map((m, i) => `
+        document.getElementById('arcItems').innerHTML = MODES.map((m, i) => `
             <button class="arc-item" data-index="${i}" aria-label="${m.label}">
                 <span class="arc-label">${m.label}</span>
                 <span class="arc-icon-wrap">${m.icon}</span>
@@ -1906,23 +1935,19 @@
 
     function layoutArc(vIdx) {
         const ws = document.getElementById('modesWorkspace');
-        const h = ws.clientHeight || 400;
-        const w = ws.clientWidth || 380;
-        const itemEls = document.querySelectorAll('.arc-item');
-        const spacing = Math.min(62, Math.max(48, h / 7.4));
-        const centerY = h * 0.50;
+        const h = ws.clientHeight || 420;
+        const items = document.querySelectorAll('.arc-item');
+        const spacing = Math.min(60, Math.max(48, h / 7.5));
+        const centerY = h * 0.48;
+        const rounded = Math.max(0, Math.min(MODES.length - 1, Math.round(vIdx)));
 
-        // Calculate SVG tick on Q(22,200) curve
-        const roundedIdx = Math.max(0, Math.min(MODES.length - 1, Math.round(vIdx)));
-
-        itemEls.forEach((el, i) => {
+        items.forEach((el, i) => {
             const dist = i - vIdx;
             const y = centerY + dist * spacing;
-            // Subtle curve pushing center items leftwards
             const norm = Math.max(-1.6, Math.min(1.6, dist / 3.2));
-            const rightOffset = 18 + (1 - norm * norm * 0.36) * 44;
-            const opacity = Math.max(0.22, 1 - Math.abs(dist) * 0.22);
-            const active = i === roundedIdx;
+            const rightOffset = 16 + (1 - norm * norm * 0.36) * 42;
+            const opacity = Math.max(0.24, 1 - Math.abs(dist) * 0.22);
+            const active = i === rounded;
 
             el.classList.toggle('is-active', active);
             el.style.transform = `translate3d(-${rightOffset.toFixed(1)}px, ${(y - 24).toFixed(1)}px, 0)`;
@@ -1930,19 +1955,15 @@
             el.style.zIndex = active ? '4' : '2';
         });
 
-        // Update glowing SVG tick aligned with active item
-        const svgEl = document.getElementById('arcSvg');
         const tick = document.getElementById('arcTick');
-        const t = Math.max(0.08, Math.min(0.92, 0.5 + (vIdx - Math.round(vIdx)) * 0.08));
-        // Quadratic Bezier point for P0(110,0), P1(22,200), P2(110,400)
-        const bx = (1 - t) * (1 - t) * 110 + 2 * (1 - t) * t * 22 + t * t * 110;
+        const t = Math.max(0.08, Math.min(0.92, 0.5 + (vIdx - rounded) * 0.08));
+        const bx = (1 - t) * (1 - t) * 112 + 2 * (1 - t) * t * 22 + t * t * 112;
         const by = (1 - t) * (1 - t) * 0 + 2 * (1 - t) * t * 200 + t * t * 400;
         tick.setAttribute('x', (bx - 12).toFixed(1));
         tick.setAttribute('y', (by - 3.5).toFixed(1));
 
-        // Update active mode visuals
-        if (roundedIdx !== state.activeIndex) {
-            state.activeIndex = roundedIdx;
+        if (rounded !== state.activeIndex) {
+            state.activeIndex = rounded;
             updateActiveModeVisuals();
         }
     }
@@ -1954,42 +1975,61 @@
         document.querySelectorAll('.sawako-layer').forEach(img => {
             img.classList.toggle('active', img.dataset.mode === mode.id);
         });
+        updateLeftPreview();
+    }
+
+    function updateLeftPreview() {
+        const mode = MODES[state.activeIndex];
+        const card = document.getElementById('modePreviewCard');
+        const eye = document.getElementById('previewEyebrow');
+        const main = document.getElementById('previewMain');
+        const sub = document.getElementById('previewSub');
+
+        if (mode.id === 'alarma') {
+            card.classList.remove('hidden');
+            eye.textContent = 'Alarma';
+            main.textContent = state.alarm.active ? `${state.alarm.time} · Activa` : 'Alarma apagada';
+            sub.textContent = `${state.alarm.sound}.wav`;
+        } else if (mode.id === 'brillo') {
+            card.classList.remove('hidden');
+            eye.textContent = 'Intensidad LED';
+            main.textContent = `${state.brightness}%`;
+            sub.textContent = state.brightness > 0 ? 'Encendida' : 'Apagada';
+        } else if (mode.id === 'musica') {
+            card.classList.remove('hidden');
+            const tr = state.tracks[state.selectedTrackIdx];
+            eye.textContent = state.isPlaying ? 'Sonando' : 'Seleccionado';
+            main.textContent = tr.title;
+            sub.textContent = tr.file;
+        } else if (mode.id === 'pomodoro') {
+            card.classList.remove('hidden');
+            eye.textContent = 'Pomodoro';
+            main.textContent = `${state.pomoFocus} / ${state.pomoRest} min`;
+            sub.textContent = pomo.running ? 'En curso' : 'Listo';
+        } else {
+            card.classList.add('hidden');
+        }
     }
 
     function animateToIndex(targetIdx) {
         if (snapAnimId) cancelAnimationFrame(snapAnimId);
         const start = virtualIndex;
         const end = Math.max(0, Math.min(MODES.length - 1, targetIdx));
-        const startTime = performance.now();
-        const duration = 220;
+        const t0 = performance.now();
 
         function step(now) {
-            const p = Math.min(1, (now - startTime) / duration);
+            const p = Math.min(1, (now - t0) / 210);
             const ease = 1 - Math.pow(1 - p, 3);
             virtualIndex = start + (end - start) * ease;
             layoutArc(virtualIndex);
-            if (p < 1) {
-                snapAnimId = requestAnimationFrame(step);
-            } else {
-                virtualIndex = end;
-                layoutArc(end);
-                saveState();
-            }
+            if (p < 1) snapAnimId = requestAnimationFrame(step);
+            else { virtualIndex = end; layoutArc(end); saveState(); }
         }
         snapAnimId = requestAnimationFrame(step);
     }
 
-    function hideSwipeHint() {
-        if (!state.swipeHintSeen) {
-            state.swipeHintSeen = true;
-            document.getElementById('swipeHint').classList.add('hidden');
-            saveState();
-        }
-    }
-
     function bindArcGestures() {
         const ws = document.getElementById('modesWorkspace');
-
         ws.addEventListener('pointerdown', (e) => {
             isDragging = true;
             dragMoved = false;
@@ -2003,12 +2043,14 @@
         ws.addEventListener('pointermove', (e) => {
             if (!isDragging) return;
             const dy = e.clientY - dragStartY;
-            if (Math.abs(dy) > 8) {
+            if (Math.abs(dy) > 7) {
                 dragMoved = true;
-                hideSwipeHint();
+                if (!state.swipeHintSeen) {
+                    state.swipeHintSeen = true;
+                    document.getElementById('swipeHint').classList.add('hidden');
+                }
             }
-            const raw = dragStartIdx - dy / 58;
-            // Elastic clamp at 0 and 6
+            const raw = dragStartIdx - dy / 46;
             if (raw < 0) virtualIndex = raw * 0.25;
             else if (raw > MODES.length - 1) virtualIndex = (MODES.length - 1) + (raw - (MODES.length - 1)) * 0.25;
             else virtualIndex = raw;
@@ -2016,7 +2058,7 @@
             const rounded = Math.max(0, Math.min(MODES.length - 1, Math.round(virtualIndex)));
             if (rounded !== lastHapticIdx) {
                 lastHapticIdx = rounded;
-                haptic(12);
+                haptic(10);
             }
             layoutArc(virtualIndex);
         });
@@ -2028,12 +2070,9 @@
                 const btn = e.target.closest('.arc-item');
                 if (btn) {
                     const idx = parseInt(btn.dataset.index, 10);
-                    haptic(15);
-                    if (idx === state.activeIndex) {
-                        onCtaPressed();
-                    } else {
-                        animateToIndex(idx);
-                    }
+                    haptic(10);
+                    if (idx === state.activeIndex) openModeSheet(MODES[idx].id);
+                    else animateToIndex(idx);
                     return;
                 }
             }
@@ -2042,56 +2081,49 @@
 
         ws.addEventListener('pointerup', endDrag);
         ws.addEventListener('pointercancel', endDrag);
-
-        let wheelLock = false;
-        ws.addEventListener('wheel', (e) => {
-            if (wheelLock || Math.abs(e.deltaY) < 10) return;
-            wheelLock = true;
-            hideSwipeHint();
-            const next = state.activeIndex + (e.deltaY > 0 ? 1 : -1);
-            const clamped = Math.max(0, Math.min(MODES.length - 1, next));
-            if (clamped !== state.activeIndex) {
-                haptic(12);
-                animateToIndex(clamped);
-            }
-            setTimeout(() => wheelLock = false, 130);
-        }, { passive: true });
     }
 
     function onCtaPressed() {
-        const mode = MODES[state.activeIndex];
-        if (mode.id === 'latido') {
-            sendHeartbeat();
-        } else {
-            haptic(15);
-            openModeSheet(mode.id);
-        }
+        haptic(10);
+        openModeSheet(MODES[state.activeIndex].id);
     }
 
     // =========================================================================
-    // NAVEGACIÓN DE PESTAÑAS
+    // TABS & UI SYNC
     // =========================================================================
     function switchTab(tab) {
         document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
         document.getElementById(`tab-${tab}`).classList.add('active');
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(`dock-${tab}`).classList.add('active');
-        if (tab === 'modos') {
-            requestAnimationFrame(() => layoutArc(virtualIndex));
+        if (tab === 'modos') requestAnimationFrame(() => layoutArc(virtualIndex));
+    }
+
+    function updateTempUI() {
+        const txt = state.tempC ? `${state.tempC}°C` : '--°C';
+        document.getElementById('panelTempText').textContent = txt;
+        document.getElementById('panelOledTemp').textContent = txt;
+    }
+
+    function updateMusicPanelUI() {
+        const tr = state.tracks[state.selectedTrackIdx];
+        document.getElementById('panelMusicName').textContent = state.isPlaying ? `▶ ${tr.title}` : tr.title;
+        const row = document.getElementById('panelSdRow');
+        if (row) {
+            row.innerHTML = state.tracks.map((t, i) =>
+                `<button class="chip ${i === state.selectedTrackIdx && state.isPlaying ? 'active' : ''}" onclick="selectAndPlayTrack(${i})">${escapeHtml(t.title)}</button>`
+            ).join('');
         }
     }
 
-    function setSender(name) {
-        state.sender = name;
-        document.getElementById('senderAlvaro').classList.toggle('active', name === 'Álvaro');
-        document.getElementById('senderMagi').classList.toggle('active', name === 'Magi');
-        document.getElementById('panelSenderSub').textContent = `Enviando como ${name}`;
-        saveState();
-        haptic(15);
+    function updateAlarmUI() {
+        document.getElementById('panelAlarmTime').textContent = state.alarm.time;
+        document.getElementById('panelAlarmToggle').checked = !!state.alarm.active;
+        document.getElementById('panelAlarmSub').textContent = `${state.alarm.sound}.wav`;
     }
 
     // =========================================================================
-    // FUNCIONES DE CONTROL: BRILLO, LATIDO, MENSAJE, MÚSICA, POMODORO, ALARMA, VOZ
+    // MODE CONTROLS
     // =========================================================================
     let ledThrottle = null;
     function updateBrightnessUI(pct) {
@@ -2099,37 +2131,31 @@
         state.brightness = pct;
         if (pct > 0) state.lastNonZero = pct;
 
-        // Panel rápido
         document.getElementById('panelBrightnessRange').value = pct;
         document.getElementById('panelSliderFill').style.width = `${pct}%`;
         document.getElementById('panelSliderVal').textContent = `${pct}%`;
         document.getElementById('panelMasterToggle').checked = pct > 0;
         document.getElementById('panelLightStatus').textContent = pct > 0 ? `Encendida · ${pct}%` : 'Apagada';
         document.getElementById('panelOledBar').style.width = `${pct}%`;
-        document.getElementById('panelOledBody').textContent = state.lastMsg ? `${state.lastMsg}` : `Brillo: ${pct}%`;
 
-        // Sheet si está abierto en brillo
         if (currentSheetMode === 'brillo') {
             const arc = document.getElementById('sheetBrightArc');
             const val = document.getElementById('sheetBrightVal');
-            const sFill = document.getElementById('sheetBrightFill');
-            const sVal = document.getElementById('sheetBrightSliderVal');
-            const sRange = document.getElementById('sheetBrightRange');
+            const sf = document.getElementById('sheetBrightFill');
+            const sv = document.getElementById('sheetBrightSliderVal');
             if (arc) arc.setAttribute('stroke-dasharray', `${(pct / 100) * 377} 510`);
             if (val) val.textContent = `${pct}%`;
-            if (sFill) sFill.style.width = `${pct}%`;
-            if (sVal) sVal.textContent = `${pct}%`;
-            if (sRange) sRange.value = pct;
+            if (sf) sf.style.width = `${pct}%`;
+            if (sv) sv.textContent = `${pct}%`;
         }
+        updateLeftPreview();
     }
 
     function onBrightnessInput(val) {
         const pct = parseInt(val, 10);
         updateBrightnessUI(pct);
         clearTimeout(ledThrottle);
-        ledThrottle = setTimeout(() => {
-            publishMqtt('led', pct);
-        }, 120);
+        ledThrottle = setTimeout(() => publishMqtt('led', pct), 110);
     }
 
     function onBrightnessRelease(val) {
@@ -2143,13 +2169,12 @@
         updateBrightnessUI(pct);
         publishMqtt('led', pct);
         saveState();
-        haptic(15);
+        haptic(10);
         showToast('💡', `Brillo al ${pct}%`);
     }
 
     function toggleMasterLight(on) {
-        const target = on ? (state.lastNonZero || 40) : 0;
-        setBrightnessPreset(target);
+        setBrightnessPreset(on ? (state.lastNonZero || 45) : 0);
     }
 
     function sendHeartbeat() {
@@ -2157,8 +2182,8 @@
         document.getElementById('panelHeartCount').textContent = `${state.sentHearts} env.`;
         publishMqtt('comando', 'latido');
         saveState();
-        haptic([25, 45, 35, 55, 25]);
-        showToast('💜', 'Latido enviado a Magi');
+        haptic([25, 45, 35]);
+        showToast('💗', 'Latido enviado a Magi');
         const svg = document.getElementById('sheetHeartSvg');
         const ring = document.getElementById('sheetHeartRing');
         if (svg && ring) {
@@ -2174,88 +2199,38 @@
         const clean = text.trim();
         if (!clean) return showToast('✏️', 'Escribí un mensaje');
         state.lastMsg = clean;
-        state.msgHistory.unshift(clean);
-        if (state.msgHistory.length > 6) state.msgHistory.pop();
         publishMqtt('texto', clean);
         saveState();
-        haptic([15, 30, 15]);
-        document.getElementById('panelLastMsg').textContent = clean.slice(0, 18);
+        haptic(10);
         document.getElementById('panelOledBody').textContent = clean;
         showToast('✉️', 'Mensaje enviado al OLED');
     }
 
-    function toggleMusicPlay() {
-        state.musicPlaying = !state.musicPlaying;
-        const track = state.tracks[state.trackIdx];
-        publishMqtt('musica', state.musicPlaying ? `play:${track.id}` : 'pause');
-        updateMusicUI();
-    }
-
-    function nextTrack() {
-        state.trackIdx = (state.trackIdx + 1) % state.tracks.length;
-        state.musicPlaying = true;
-        publishMqtt('musica', `play:${state.tracks[state.trackIdx].id}`);
-        updateMusicUI();
-    }
-
-    function prevTrack() {
-        state.trackIdx = (state.trackIdx - 1 + state.tracks.length) % state.tracks.length;
-        state.musicPlaying = true;
-        publishMqtt('musica', `play:${state.tracks[state.trackIdx].id}`);
-        updateMusicUI();
-    }
-
-    function stopMusic() {
-        state.musicPlaying = false;
-        publishMqtt('musica', 'stop');
-        updateMusicUI();
-        showToast('⏹️', 'Música detenida');
-    }
-
-    function updateMusicUI() {
-        const track = state.tracks[state.trackIdx];
-        document.getElementById('panelMusicName').textContent = state.musicPlaying ? track.name : 'En pausa';
-        document.getElementById('panelMusicPlayIcon').innerHTML = state.musicPlaying
-            ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
-            : '<polygon points="6 4 20 12 6 20 6 4"/>';
-        if (currentSheetMode === 'musica') renderSheetContent('musica');
-    }
-
-    function testEspSpeaker(cmd) {
-        publishMqtt('comando', cmd);
-        haptic(15);
-        showToast('🔊', `Prueba DAC: ${cmd}`);
-    }
-
-    // Pomodoro (30/5 default)
-    let pomo = { focus: 30, rest: 5, phase: 'focus', rem: 30 * 60, running: false, timer: null };
+    // Pomodoro
+    let pomo = { phase: 'focus', rem: 30 * 60, running: false, timer: null };
 
     function fmtMMSS(sec) {
-        const m = Math.floor(sec / 60);
-        const s = sec % 60;
-        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
     }
 
     function updatePomoUI() {
-        const timeStr = fmtMMSS(pomo.rem);
-        const phaseTxt = pomo.phase === 'focus' ? 'Focus' : 'Descanso';
-        document.getElementById('panelPomoTime').textContent = timeStr;
-        document.getElementById('panelPomoPhase').textContent = phaseTxt;
-        document.getElementById('panelPomoToggle').checked = pomo.running;
+        const t = fmtMMSS(pomo.rem);
+        const ph = pomo.phase === 'focus' ? 'Foco' : 'Descanso';
+        document.getElementById('panelPomoTime').textContent = t;
+        document.getElementById('panelPomoPhase').textContent = ph;
+        document.getElementById('panelPomoRatio').textContent = `${state.pomoFocus}/${state.pomoRest}`;
+        updateLeftPreview();
 
         if (currentSheetMode === 'pomodoro') {
-            const total = (pomo.phase === 'focus' ? pomo.focus : pomo.rest) * 60;
+            const total = (pomo.phase === 'focus' ? state.pomoFocus : state.pomoRest) * 60;
             const pct = total > 0 ? pomo.rem / total : 0;
             const arc = document.getElementById('sheetPomoArc');
             const tv = document.getElementById('sheetPomoTime');
             const pl = document.getElementById('sheetPomoPhase');
             const btn = document.getElementById('sheetPomoBtn');
-            if (arc) {
-                arc.style.strokeDashoffset = 502 * (1 - pct);
-                arc.style.stroke = pomo.phase === 'focus' ? '#D8B4FE' : '#4ADE80';
-            }
-            if (tv) tv.textContent = timeStr;
-            if (pl) pl.textContent = phaseTxt;
+            if (arc) arc.style.strokeDashoffset = 477 * (1 - pct);
+            if (tv) tv.textContent = t;
+            if (pl) pl.textContent = ph;
             if (btn) btn.textContent = pomo.running ? 'Pausar' : 'Iniciar';
         }
     }
@@ -2263,29 +2238,30 @@
     function setPomoPreset(f, r) {
         clearInterval(pomo.timer);
         pomo.running = false;
-        pomo.focus = f;
-        pomo.rest = r;
+        state.pomoFocus = f;
+        state.pomoRest = r;
         pomo.phase = 'focus';
         pomo.rem = f * 60;
-        haptic(15);
+        saveState();
+        haptic(10);
         updatePomoUI();
+        if (currentSheetMode === 'pomodoro') renderSheetContent('pomodoro');
     }
 
     function togglePomodoro() {
-        haptic(15);
+        haptic(10);
         if (pomo.running) {
             clearInterval(pomo.timer);
             pomo.running = false;
-            publishMqtt('pomodoro', 'pause');
+            publishMqtt('comando', 'pomodoro:stop');
         } else {
             pomo.running = true;
-            publishMqtt('pomodoro', `start:${pomo.focus}:${pomo.rest}`);
+            publishMqtt('comando', `pomodoro:${state.pomoFocus}:${state.pomoRest}`);
             pomo.timer = setInterval(() => {
-                if (pomo.rem > 0) {
-                    pomo.rem--;
-                } else {
+                if (pomo.rem > 0) pomo.rem--;
+                else {
                     pomo.phase = pomo.phase === 'focus' ? 'rest' : 'focus';
-                    pomo.rem = (pomo.phase === 'focus' ? pomo.focus : pomo.rest) * 60;
+                    pomo.rem = (pomo.phase === 'focus' ? state.pomoFocus : state.pomoRest) * 60;
                     haptic([40, 60, 40]);
                     showToast(pomo.phase === 'focus' ? '🎯' : '🌿', pomo.phase === 'focus' ? 'A enfocarse' : '¡Descanso!');
                 }
@@ -2299,50 +2275,53 @@
         clearInterval(pomo.timer);
         pomo.running = false;
         pomo.phase = 'focus';
-        pomo.rem = pomo.focus * 60;
-        publishMqtt('pomodoro', 'reset');
-        haptic(15);
+        pomo.rem = state.pomoFocus * 60;
+        publishMqtt('comando', 'pomodoro:stop');
+        haptic(10);
         updatePomoUI();
     }
 
-    // Alarmas
-    let draftDays = [1, 2, 3, 4, 5];
-
-    function updateAlarmPanelUI() {
-        const first = state.alarms[0];
-        if (!first) {
-            document.getElementById('panelAlarmTime').textContent = '--:--';
-            document.getElementById('panelAlarmSub').textContent = 'Sin alarma';
-            document.getElementById('panelAlarmToggle').checked = false;
-        } else {
-            document.getElementById('panelAlarmTime').textContent = first.time;
-            document.getElementById('panelAlarmSub').textContent = first.enabled ? 'Activa' : 'Desactivada';
-            document.getElementById('panelAlarmToggle').checked = first.enabled;
-        }
-    }
-
-    function toggleFirstAlarm(on) {
-        if (!state.alarms.length) return;
-        state.alarms[0].enabled = on;
-        publishMqtt('alarma', `${state.alarms[0].time}:${on ? '1' : '0'}`);
+    // Alarm
+    function toggleAlarmEnabled(on) {
+        state.alarm.active = !!on;
+        publishAlarm();
         saveState();
-        updateAlarmPanelUI();
-        haptic(15);
+        updateAlarmUI();
+        updateLeftPreview();
+        haptic(10);
     }
 
-    // Voz (MediaRecorder)
-    let mediaRec = null, recChunks = [], recBlob = null, recTimer = null, recSec = 0;
+    function selectAlarmSound(snd) {
+        state.alarm.sound = snd;
+        saveState();
+        updateAlarmUI();
+        updateLeftPreview();
+        haptic(10);
+        if (currentSheetMode === 'alarma') renderSheetContent('alarma');
+    }
+
+    function publishAlarm() {
+        const payload = JSON.stringify({
+            hora: state.alarm.time,
+            activa: state.alarm.active,
+            sonido: state.alarm.sound
+        });
+        publishMqtt('alarma', payload);
+        showToast('⏰', state.alarm.active ? `Alarma ${state.alarm.time} (${state.alarm.sound})` : 'Alarma apagada');
+    }
+
+    // Voice Recorder
+    let mediaRec = null, recChunks = [], recTimer = null, recSec = 0;
 
     async function startVoiceRec() {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             recChunks = [];
-            recBlob = null;
             mediaRec = new MediaRecorder(stream);
             mediaRec.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
             mediaRec.onstop = () => {
-                recBlob = new Blob(recChunks, { type: mediaRec.mimeType || 'audio/webm' });
-                const url = URL.createObjectURL(recBlob);
+                const blob = new Blob(recChunks, { type: mediaRec.mimeType || 'audio/webm' });
+                const url = URL.createObjectURL(blob);
                 const audio = document.getElementById('voiceAudio');
                 const dl = document.getElementById('voiceDownload');
                 const wrap = document.getElementById('voicePreview');
@@ -2353,9 +2332,8 @@
             };
             mediaRec.start();
             recSec = 0;
-            haptic(15);
-            const wf = document.getElementById('voiceWave');
-            if (wf) wf.classList.add('recording');
+            haptic(10);
+            document.getElementById('voiceWave')?.classList.add('recording');
             document.getElementById('voiceStartBtn').disabled = true;
             document.getElementById('voiceStopBtn').disabled = false;
             recTimer = setInterval(() => {
@@ -2372,44 +2350,31 @@
     function stopVoiceRec() {
         if (mediaRec && mediaRec.state === 'recording') mediaRec.stop();
         clearInterval(recTimer);
-        const wf = document.getElementById('voiceWave');
-        if (wf) wf.classList.remove('recording');
+        document.getElementById('voiceWave')?.classList.remove('recording');
         const sb = document.getElementById('voiceStartBtn');
         const eb = document.getElementById('voiceStopBtn');
         if (sb) sb.disabled = false;
         if (eb) eb.disabled = true;
-        haptic([15, 30, 15]);
-    }
-
-    async function sendVoiceBridge() {
-        if (!state.voiceBridgeUrl) {
-            return showToast('⚙️', 'Configurá la URL del puente en Ajustes');
-        }
-        if (!recBlob) return showToast('🎙️', 'Grabá una nota primero');
-        try {
-            const fd = new FormData();
-            fd.append('audio', recBlob, 'nota-magi.webm');
-            const res = await fetch(state.voiceBridgeUrl, { method: 'POST', body: fd });
-            if (res.ok) {
-                const data = await res.json().catch(() => ({}));
-                if (data.url) publishMqtt('voz', data.url);
-                showToast('✅', 'Nota enviada al puente');
-            } else {
-                showToast('⚠️', 'Error en el servidor puente');
-            }
-        } catch (_) {
-            showToast('⚠️', 'No se pudo conectar al puente');
-        }
+        haptic(10);
     }
 
     // =========================================================================
-    // BOTTOM-SHEET DRAWER RENDERING
+    // BOTTOM-SHEET DRAWER
     // =========================================================================
     function openModeSheet(modeId) {
         currentSheetMode = modeId;
         const mode = MODES.find(m => m.id === modeId) || MODES[0];
         document.getElementById('sheetTitle').textContent = mode.label;
-        document.getElementById('sheetTopic').textContent = `${state.topicPrefix}/${mode.topic}`;
+        const topicMap = {
+            brillo: `${state.topicPrefix}/led`,
+            latido: `${state.topicPrefix}/comando`,
+            mensaje: `${state.topicPrefix}/texto`,
+            musica: getAudioTargetTopic(),
+            pomodoro: `${state.topicPrefix}/comando`,
+            alarma: `${state.topicPrefix}/alarma`,
+            voz: 'Grabación local'
+        };
+        document.getElementById('sheetTopic').textContent = topicMap[modeId] || state.topicPrefix;
         renderSheetContent(modeId);
         document.getElementById('sheetBackdrop').classList.add('open');
         document.getElementById('bottomSheet').classList.add('open');
@@ -2417,6 +2382,7 @@
 
     function closeSheet() {
         currentSheetMode = null;
+        state.editingTrackIdx = null;
         document.getElementById('sheetBackdrop').classList.remove('open');
         document.getElementById('bottomSheet').classList.remove('open');
     }
@@ -2426,9 +2392,9 @@
         if (modeId === 'brillo') {
             body.innerHTML = `
                 <div class="dial-wrap">
-                    <svg width="188" height="188" viewBox="0 0 188 188">
-                        <circle cx="94" cy="94" r="78" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="16" stroke-linecap="round" stroke-dasharray="377 510" transform="rotate(135 94 94)" />
-                        <circle id="sheetBrightArc" cx="94" cy="94" r="78" fill="none" stroke="#D8B4FE" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(state.brightness / 100) * 377} 510" transform="rotate(135 94 94)" style="filter:drop-shadow(0 0 10px rgba(216,180,254,0.5));" />
+                    <svg width="180" height="180" viewBox="0 0 180 180">
+                        <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="15" stroke-linecap="round" stroke-dasharray="377 510" transform="rotate(135 90 90)" />
+                        <circle id="sheetBrightArc" cx="90" cy="90" r="76" fill="none" stroke="#D8B4FE" stroke-width="15" stroke-linecap="round" stroke-dasharray="${(state.brightness / 100) * 377} 510" transform="rotate(135 90 90)" style="filter:drop-shadow(0 0 10px rgba(216,180,254,0.5));" />
                     </svg>
                     <div class="dial-center">
                         <span class="dial-value" id="sheetBrightVal">${state.brightness}%</span>
@@ -2441,14 +2407,13 @@
                         <span class="capsule-label">Brillo</span>
                         <span class="capsule-val" id="sheetBrightSliderVal">${state.brightness}%</span>
                     </div>
-                    <input type="range" id="sheetBrightRange" min="0" max="100" value="${state.brightness}" oninput="onBrightnessInput(this.value)" onchange="onBrightnessRelease(this.value)">
+                    <input type="range" min="0" max="100" value="${state.brightness}" oninput="onBrightnessInput(this.value)" onchange="onBrightnessRelease(this.value)">
                 </div>
                 <div class="chip-row">
-                    <button class="chip" onclick="setBrightnessPreset(0)">Apagar 0%</button>
+                    <button class="chip" onclick="setBrightnessPreset(0)">Apagado 0%</button>
                     <button class="chip" onclick="setBrightnessPreset(15)">Noche 15%</button>
-                    <button class="chip" onclick="setBrightnessPreset(40)">Suave 40%</button>
-                    <button class="chip" onclick="setBrightnessPreset(70)">Medio 70%</button>
-                    <button class="chip" onclick="setBrightnessPreset(100)">Máx 100%</button>
+                    <button class="chip" onclick="setBrightnessPreset(45)">Ambiente 45%</button>
+                    <button class="chip" onclick="setBrightnessPreset(100)">Día 100%</button>
                 </div>
             `;
         } else if (modeId === 'latido') {
@@ -2458,121 +2423,161 @@
                     <svg id="sheetHeartSvg" class="heart-svg" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                     </svg>
-                    <p class="muted" style="margin-top:12px;text-align:center;">Envía un doble pulso suave (<em>lub-dub</em>) al OLED y la tira LED.</p>
+                    <div class="muted" style="margin-top:10px;">Último tacto de Magi: <strong>${state.lastTactoTs || 'Sin registros'}</strong></div>
                 </div>
-                <button class="cta-pill" onclick="sendHeartbeat()">Mandar latido ahora</button>
+                <button class="cta-pill rose" style="margin-bottom:10px;" onclick="sendHeartbeat()">Enviar Latido</button>
+                <button class="cta-pill secondary" style="height:44px;font-size:13.5px;" onclick="playSdAudio('latido', 'latido.wav')">Probar sonido (latido.wav)</button>
             `;
         } else if (modeId === 'mensaje') {
             body.innerHTML = `
                 <div class="oled-bezel" style="margin-bottom:12px;">
                     <div class="oled-screen">
-                        <div class="oled-top"><span>Magi</span><span>${new Date().toTimeString().slice(0,5)}</span></div>
+                        <div class="oled-top"><span>Magi</span><span>${state.tempC ? state.tempC + '°C' : '--°C'}</span><span>${new Date().toTimeString().slice(0,5)}</span></div>
                         <div class="oled-body" id="sheetOledPreview">${escapeHtml(state.lastMsg || 'Escribi tu mensaje...')}</div>
                     </div>
                 </div>
                 <div class="row-between" style="margin-bottom:6px;">
-                    <span class="card-title">Mensaje al OLED (12s)</span>
-                    <span class="muted" id="sheetCharCount">0 / 120</span>
+                    <span class="card-title">Mensaje (máx. 58 car., ASCII a–z)</span>
+                    <span class="muted" id="sheetCharCount">0 / 58</span>
                 </div>
-                <textarea id="sheetMsgInput" class="textarea-field" maxlength="120" placeholder="Hola Magi..." oninput="const v=this.value; document.getElementById('sheetCharCount').textContent=v.length+' / 120'; document.getElementById('sheetOledPreview').textContent=v||'Escribi tu mensaje...';"></textarea>
+                <textarea id="sheetMsgInput" class="textarea-field" maxlength="58" placeholder="Te quiero..." oninput="const v=this.value; document.getElementById('sheetCharCount').textContent=v.length+' / 58'; document.getElementById('sheetOledPreview').textContent=v||'Escribi tu mensaje...';"></textarea>
                 <div class="chip-row" style="margin:10px 0 12px 0;">
-                    ${['Hola Magi','Pensando en vos','Buenas noches','Avisame cuando llegues'].map(p => `<button class="chip" onclick="const i=document.getElementById('sheetMsgInput'); i.value='${p}'; i.dispatchEvent(new Event('input')); haptic(12);">${p}</button>`).join('')}
+                    ${['Te quiero','Buenas noches','Descansá','Ya llegué'].map(p => `<button class="chip" onclick="const i=document.getElementById('sheetMsgInput'); i.value='${p}'; i.dispatchEvent(new Event('input')); haptic(10);">${p}</button>`).join('')}
                 </div>
-                <button class="cta-pill" onclick="sendMessageText(document.getElementById('sheetMsgInput').value); document.getElementById('sheetMsgInput').value='';">Enviar al OLED</button>
+                <button class="cta-pill" style="margin-bottom:10px;" onclick="sendMessageText(document.getElementById('sheetMsgInput').value); document.getElementById('sheetMsgInput').value='';">Enviar a pantalla</button>
+                <button class="cta-pill secondary" style="height:44px;font-size:13.5px;" onclick="playSdAudio('mensaje', 'mensaje.wav')">Probar aviso (mensaje.wav)</button>
             `;
         } else if (modeId === 'musica') {
-            const tr = state.tracks[state.trackIdx];
+            const cur = state.tracks[state.selectedTrackIdx];
+            const hintText = `${getAudioTargetTopic()} → ${formatAudioPayload(cur.base)}`;
             body.innerHTML = `
-                <div class="glass-card" style="text-align:center;">
-                    <div class="muted" style="margin-bottom:4px;">${state.musicPlaying ? 'Reproduciendo' : 'En pausa'}</div>
-                    <div style="font-size:17px;font-weight:800;margin-bottom:12px;">${escapeHtml(tr.name)}</div>
-                    <div style="display:flex;justify-content:center;gap:12px;margin-bottom:14px;">
-                        <button class="icon-btn" style="width:44px;height:44px;" onclick="prevTrack(); haptic(15);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg></button>
-                        <button class="cta-pill" style="width:auto;padding:0 24px;height:44px;" onclick="toggleMusicPlay(); haptic(15);">${state.musicPlaying ? 'Pausar' : 'Play'}</button>
-                        <button class="icon-btn" style="width:44px;height:44px;" onclick="nextTrack(); haptic(15);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
-                    </div>
-                    <div class="capsule-slider" style="height:46px;">
-                        <div class="capsule-fill" style="width:${state.volume}%;" id="sheetVolFill"></div>
-                        <div class="capsule-content"><span class="capsule-label">Volumen</span><span class="capsule-val" id="sheetVolVal">${state.volume}%</span></div>
-                        <input type="range" min="0" max="100" value="${state.volume}" oninput="state.volume=parseInt(this.value,10); document.getElementById('sheetVolFill').style.width=this.value+'%'; document.getElementById('sheetVolVal').textContent=this.value+'%';" onchange="publishMqtt('musica','vol:'+this.value); saveState();">
-                    </div>
+                <div class="hint-pill" style="width:100%;">${escapeHtml(hintText)}</div>
+
+                <div class="section-label" style="margin-top:2px;">Canciones en SD (/sdcard)</div>
+                <div class="track-list">
+                    ${state.tracks.map((t, i) => {
+                        const sel = i === state.selectedTrackIdx;
+                        const editing = state.editingTrackIdx === i;
+                        return `<div class="track-card ${sel ? 'selected' : ''}">
+                            <button class="track-play-btn" onclick="selectAndPlayTrack(${i})" aria-label="Reproducir ${escapeHtml(t.title)}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                            </button>
+                            <div class="track-info" ${editing ? '' : `onclick="selectAndPlayTrack(${i})"`}>
+                                ${editing
+                                    ? `<div style="display:flex;gap:6px;">
+                                        <input id="trackEditInput-${i}" class="input-field" style="padding:6px 10px;font-size:13px;" value="${escapeHtml(t.title)}" onkeydown="if(event.key==='Enter')saveTrackTitle(${i})">
+                                        <button class="chip active" style="padding:6px 10px;" onclick="saveTrackTitle(${i})">OK</button>
+                                       </div>`
+                                    : `<div class="track-title">${escapeHtml(t.title)}</div>`
+                                }
+                                <span class="file-badge">${t.file}</span>
+                            </div>
+                            ${editing ? '' : `<button class="icon-btn" style="width:32px;height:32px;" onclick="startEditTrack(${i})" aria-label="Renombrar">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            </button>`}
+                        </div>`;
+                    }).join('')}
                 </div>
-                <div class="glass-card">
-                    <div class="card-title" style="margin-bottom:8px;">Probar parlantes ESP32 (DAC)</div>
-                    <div class="chip-row">
-                        <button class="chip active" onclick="testEspSpeaker('audio')">Ambos</button>
-                        <button class="chip" onclick="testEspSpeaker('audio:izq')">Izquierdo (GPIO 25)</button>
-                        <button class="chip" onclick="testEspSpeaker('audio:der')">Derecho (GPIO 26)</button>
-                    </div>
+
+                <div class="grid-2" style="margin-bottom:10px;">
+                    <button class="cta-pill" style="height:46px;" onclick="playSelectedTrack()">Reproducir</button>
+                    <button class="cta-pill danger" style="height:46px;" onclick="stopAudio()">Detener</button>
                 </div>
-                <button class="cta-pill danger" style="height:46px;" onclick="stopMusic()">Detener música</button>
+
+                <div class="section-label">Sonidos y efectos en SD</div>
+                <div class="sfx-grid">
+                    ${SD_SFX.map(s => `
+                        <button class="sfx-btn" onclick="playSdAudio('${s.base}', '${s.file}')">
+                            <span class="sfx-name">${s.label}</span>
+                            <span class="sfx-file">${s.file}</span>
+                        </button>
+                    `).join('')}
+                </div>
+
+                <details>
+                    <summary>Prueba de parlantes (DAC) ▾</summary>
+                    <div class="chip-row" style="margin-top:6px;">
+                        <button class="chip" onclick="publishMqtt('comando','audio'); haptic(10); showToast('🔊','Prueba DAC ambos')">audio</button>
+                        <button class="chip" onclick="publishMqtt('comando','audio:izq'); haptic(10); showToast('🔊','Prueba DAC izq')">audio:izq</button>
+                        <button class="chip" onclick="publishMqtt('comando','audio:der'); haptic(10); showToast('🔊','Prueba DAC der')">audio:der</button>
+                    </div>
+                </details>
             `;
         } else if (modeId === 'pomodoro') {
             body.innerHTML = `
                 <div class="chip-row" style="justify-content:center;margin-bottom:10px;">
-                    <button class="chip ${pomo.focus===30?'active':''}" onclick="setPomoPreset(30,5); renderSheetContent('pomodoro');">30 / 5</button>
-                    <button class="chip ${pomo.focus===25?'active':''}" onclick="setPomoPreset(25,5); renderSheetContent('pomodoro');">25 / 5</button>
-                    <button class="chip ${pomo.focus===45?'active':''}" onclick="setPomoPreset(45,10); renderSheetContent('pomodoro');">45 / 10</button>
-                    <button class="chip ${pomo.focus===50?'active':''}" onclick="setPomoPreset(50,10); renderSheetContent('pomodoro');">50 / 10</button>
+                    <button class="chip ${state.pomoFocus===25?'active':''}" onclick="setPomoPreset(25,5)">25 / 5</button>
+                    <button class="chip ${state.pomoFocus===30?'active':''}" onclick="setPomoPreset(30,5)">30 / 5</button>
+                    <button class="chip ${state.pomoFocus===45?'active':''}" onclick="setPomoPreset(45,10)">45 / 10</button>
                 </div>
                 <div class="dial-wrap">
-                    <svg width="188" height="188" viewBox="0 0 188 188">
-                        <circle cx="94" cy="94" r="80" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="14" />
-                        <circle id="sheetPomoArc" cx="94" cy="94" r="80" fill="none" stroke="#D8B4FE" stroke-width="14" stroke-linecap="round" stroke-dasharray="502 502" transform="rotate(-90 94 94)" style="transition:stroke-dashoffset 0.5s linear;" />
+                    <svg width="180" height="180" viewBox="0 0 180 180">
+                        <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="14" />
+                        <circle id="sheetPomoArc" cx="90" cy="90" r="76" fill="none" stroke="#D8B4FE" stroke-width="14" stroke-linecap="round" stroke-dasharray="477 477" transform="rotate(-90 90 90)" style="transition:stroke-dashoffset 0.5s linear;" />
                     </svg>
                     <div class="dial-center">
                         <span class="dial-value" id="sheetPomoTime">${fmtMMSS(pomo.rem)}</span>
-                        <span class="dial-label" id="sheetPomoPhase">${pomo.phase==='focus'?'Focus':'Descanso'}</span>
+                        <span class="dial-label" id="sheetPomoPhase">${pomo.phase==='focus'?'Foco':'Descanso'}</span>
                     </div>
                 </div>
-                <div class="grid-2" style="margin-bottom:0;">
+                <div class="grid-2" style="margin-bottom:10px;">
                     <button class="cta-pill" id="sheetPomoBtn" onclick="togglePomodoro()">${pomo.running?'Pausar':'Iniciar'}</button>
                     <button class="cta-pill secondary" onclick="resetPomodoro()">Reiniciar</button>
                 </div>
+                <button class="cta-pill secondary" style="height:44px;font-size:13.5px;" onclick="playSdAudio('pomodoro', 'pomodoro.wav')">Probar sonido (pomodoro.wav)</button>
             `;
         } else if (modeId === 'alarma') {
             body.innerHTML = `
                 <div class="glass-card">
-                    <input type="time" id="sheetAlarmTime" class="input-field" value="07:30" style="font-size:26px;font-weight:800;text-align:center;margin-bottom:10px;">
-                    <input type="text" id="sheetAlarmLabel" class="input-field" placeholder="Etiqueta (ej: Facultad)" style="margin-bottom:10px;">
-                    <div class="day-pills" id="sheetAlarmDays" style="margin-bottom:12px;">
-                        ${DAY_LABELS.map((d,i)=>`<button class="day-pill ${draftDays.includes(i+1)?'active':''}" onclick="const n=${i+1}; draftDays=draftDays.includes(n)?draftDays.filter(x=>x!==n):[...draftDays,n].sort(); this.classList.toggle('active'); haptic(12);">${d}</button>`).join('')}
-                    </div>
-                    <button class="cta-pill" style="height:46px;" onclick="const t=document.getElementById('sheetAlarmTime').value||'07:30'; const l=document.getElementById('sheetAlarmLabel').value.trim()||'Alarma'; state.alarms.unshift({id:Date.now(),time:t,label:l,days:[...draftDays],enabled:true}); publishMqtt('alarma',t+':1'); saveState(); updateAlarmPanelUI(); haptic([15,30,15]); renderSheetContent('alarma'); showToast('⏰','Alarma guardada');">Guardar y enviar</button>
-                </div>
-                <div class="stack">
-                    ${state.alarms.map(a=>`
-                        <div class="list-item">
-                            <div><div style="font-size:17px;font-weight:800;font-family:var(--font-mono);">${a.time}</div><div class="muted">${escapeHtml(a.label)}</div></div>
-                            <div style="display:flex;align-items:center;gap:8px;">
-                                <label class="toggle" style="width:42px;height:24px;"><input type="checkbox" ${a.enabled?'checked':''} onchange="const al=state.alarms.find(x=>x.id===${a.id}); if(al){al.enabled=this.checked; publishMqtt('alarma',al.time+':'+(al.enabled?'1':'0')); saveState(); updateAlarmPanelUI(); haptic(12);}"><span class="toggle-track"></span></label>
-                                <button class="icon-btn" style="width:30px;height:30px;" onclick="state.alarms=state.alarms.filter(x=>x.id!==${a.id}); saveState(); updateAlarmPanelUI(); renderSheetContent('alarma');">✕</button>
-                            </div>
+                    <div class="row-between" style="margin-bottom:12px;">
+                        <div>
+                            <div class="card-title">Alarma activa</div>
+                            <div class="muted">${state.alarm.active ? `Suena a las ${state.alarm.time}` : 'Desactivada'}</div>
                         </div>
-                    `).join('') || '<div class="muted">Sin alarmas</div>'}
+                        <label class="toggle">
+                            <input type="checkbox" ${state.alarm.active ? 'checked' : ''} onchange="state.alarm.active=this.checked; saveState(); updateAlarmUI(); updateLeftPreview(); renderSheetContent('alarma'); haptic(10);">
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                    <input type="time" id="sheetAlarmTimeInput" class="input-field" value="${state.alarm.time}" style="font-size:28px;font-weight:800;text-align:center;font-family:var(--font-mono);" onchange="state.alarm.time=this.value||'07:30'; saveState(); updateAlarmUI(); updateLeftPreview();">
+                </div>
+
+                <div class="section-label">Sonido de la alarma (/sdcard)</div>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                    ${['alarma1', 'alarma2'].map((snd, idx) => `
+                        <div class="tone-card ${state.alarm.sound === snd ? 'selected' : ''}" onclick="selectAlarmSound('${snd}')">
+                            <div>
+                                <div class="card-title">Alarma ${idx + 1}</div>
+                                <span class="file-badge">${snd}.wav</span>
+                            </div>
+                            <button class="chip" onclick="event.stopPropagation(); playSdAudio('${snd}', '${snd}.wav');">Probar</button>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <button class="cta-pill" style="margin-bottom:12px;" onclick="const inp=document.getElementById('sheetAlarmTimeInput'); if(inp) state.alarm.time=inp.value||'07:30'; publishAlarm(); saveState(); updateAlarmUI(); updateLeftPreview(); haptic(10);">Guardar alarma</button>
+
+                <div class="note-box">
+                    <span>ℹ️</span>
+                    <div>Al guardar se actualiza este dispositivo y se envía a <code>${state.topicPrefix}/alarma</code>. El ESP32 debería confirmar el estado retenido en <code>${state.topicPrefix}/alarma/estado</code>.</div>
                 </div>
             `;
         } else if (modeId === 'voz') {
             body.innerHTML = `
                 <div class="note-box" style="margin-bottom:12px;">
                     <span>ℹ️</span>
-                    <div>${state.voiceBridgeUrl ? 'Puente configurado. Grabá y enviá tu nota.' : 'Grabación local lista. Para reproducir en el ESP32 necesitás configurar un servidor puente (WAV 16 kHz) en Ajustes.'}</div>
+                    <div>MQTT no está pensado para enviar archivos de audio crudo pesados. Podés grabar y escuchar tu nota acá; a futuro, un endpoint gratis puede convertirla a <strong>WAV 16 kHz mono</strong> y avisarle al ESP32.</div>
                 </div>
                 <div class="glass-card" style="text-align:center;">
                     <div style="font-size:32px;font-weight:800;font-family:var(--font-mono);" id="voiceTimer">00:00</div>
-                    <div class="waveform" id="voiceWave">
-                        ${'<div class="wave-bar"></div>'.repeat(12)}
-                    </div>
+                    <div class="waveform" id="voiceWave">${'<div class="wave-bar"></div>'.repeat(12)}</div>
                     <div class="grid-2" style="margin-bottom:10px;">
                         <button class="cta-pill" id="voiceStartBtn" style="height:46px;" onclick="startVoiceRec()">Grabar</button>
                         <button class="cta-pill secondary" id="voiceStopBtn" style="height:46px;" onclick="stopVoiceRec()" disabled>Detener</button>
                     </div>
                     <div id="voicePreview" style="display:none;margin-top:10px;">
                         <audio id="voiceAudio" controls style="width:100%;margin-bottom:8px;"></audio>
-                        <div class="grid-2" style="margin-bottom:0;">
-                            <a id="voiceDownload" class="cta-pill secondary" style="height:42px;font-size:13px;text-decoration:none;" download="nota-magi.webm">Descargar</a>
-                            <button class="cta-pill" style="height:42px;font-size:13px;" onclick="sendVoiceBridge()">Enviar puente</button>
-                        </div>
+                        <a id="voiceDownload" class="cta-pill secondary" style="height:42px;font-size:13px;text-decoration:none;" download="nota-magi.webm">Descargar nota</a>
                     </div>
                 </div>
             `;
@@ -2585,14 +2590,12 @@
     window.addEventListener('DOMContentLoaded', () => {
         loadState();
         virtualIndex = state.activeIndex || 0;
+        pomo.rem = state.pomoFocus * 60;
 
-        // Restore Settings UI
         document.getElementById('brokerUrlInput').value = state.brokerUrl;
         document.getElementById('topicPrefixInput').value = state.topicPrefix;
-        document.getElementById('voiceBridgeInput').value = state.voiceBridgeUrl || '';
-        document.getElementById('hapticToggle').checked = !!state.vibration;
-        setSender(state.sender || 'Álvaro');
-        applySawakoStyle();
+        updateAudioSettingsUI();
+
         if (state.swipeHintSeen) document.getElementById('swipeHint').classList.add('hidden');
 
         initSawakoLayers();
@@ -2600,11 +2603,12 @@
         bindArcGestures();
         updateActiveModeVisuals();
         updateBrightnessUI(state.brightness);
-        updateMusicUI();
+        updateTempUI();
+        updateMusicPanelUI();
+        updateAlarmUI();
         updatePomoUI();
-        updateAlarmPanelUI();
         document.getElementById('panelHeartCount').textContent = `${state.sentHearts} env.`;
-        document.getElementById('panelLastMsg').textContent = (state.lastMsg || 'Escribir al OLED').slice(0, 18);
+        document.getElementById('panelOledBody').textContent = state.lastMsg || 'Listo';
         renderMqttLog();
 
         const tickClock = () => {
@@ -2619,12 +2623,14 @@
         connectMqtt();
     });
 </script>
+
+<!-- Service Worker Registration -->
 <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+    }
 </script>
 </body>
 </html>
